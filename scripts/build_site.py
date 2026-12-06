@@ -107,10 +107,11 @@ def render_page(md_path: Path, out_path: Path, *, lang: str = "en",
     page_title = title or title_of(source, md_path.stem)
     if home is None:
         home = os.path.relpath(ROOT / "index.html", out_path.parent).replace(os.sep, "/")
-    if out_path.name in ("index.html", "README.html"):
+    at_root = out_path.parent == ROOT
+    if at_root and out_path.name in ("index.html", "README.html"):
         nav = (f'<nav><a href="index.html" aria-current="page">English</a>'
                f'<a href="README.es.html">Español</a></nav>')
-    elif out_path.name == "README.es.html":
+    elif at_root and out_path.name == "README.es.html":
         nav = (f'<nav><a href="index.html">English</a>'
                f'<a href="README.es.html" aria-current="page">Español</a></nav>')
     else:
