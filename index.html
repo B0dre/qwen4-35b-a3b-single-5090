@@ -81,7 +81,7 @@ hr { border: 0; border-top: 1px solid #21262d; margin: 2em 0; }
 <li><strong>Context &amp; memory:</strong> <strong>524,288 tokens</strong> with int8 KV and <strong>YaRN ×2</strong>; 10,240/10,240 experts resident in VRAM; PLE in RAM; vision encoder elastic on GPU.</li>
 <li><strong>Verified:</strong> <strong>505,452-token needle exact</strong>; <strong>GSM8K 100: 98/100</strong>; vision (<code>42</code> → <code>42</code>), parallel tools, reasoning off/low/high.</li>
 <li><strong>Single-stream:</strong> <strong>452–478 tok/s decode</strong>, <strong>0.43 s TTFT @ 2K</strong>, <strong>8.24 s @ 64K</strong>.</li>
-<li><strong>Official 1M validated:</strong> <strong>999,923-token needle exact</strong> with the official 0.2.26 engine (Q4_K_XL 431 s, IQ4_XS 422 s); custom 512K remains the faster daily driver.</li>
+<li><strong>Official 1M validated:</strong> <strong>999,923-token needle exact</strong> with the official 0.2.26 engine (Q4_K_XL 431 s, IQ4_XS 422 s; prefill ~2.3k tok/s, TTFT ~7 min); custom 512K remains the faster daily driver.</li>
 </ul>
 <p><strong>Español:</strong> <a href="README.es.html">README.es.md</a></p>
 <hr>
@@ -305,7 +305,10 @@ took <strong>171–188 s</strong> vs <strong>68–71 s</strong>: no gain on GSM8
 </table>
 <p>*Q4 512K at 64K is a memory-pressure outlier. <strong>1M works exactly</strong>, but Q4 is
 at the VRAM edge and the official engine takes ~146 s for 505K vs 75.7 s for
-the custom 512K. Full data:
+the custom 512K. At 1M: Q4 prefill <strong>2,324.5 tok/s</strong>, TTFT <strong>430.2 s</strong>, decode
+161.1 tok/s on the 11-token needle; IQ4 prefill <strong>2,375.4 tok/s</strong>, TTFT
+<strong>421.0 s</strong>, decode 174.9 tok/s. The 64K columns are sustained 256-token
+decodes. Full data:
 <a href="docs/OFFICIAL-0.2.26.en.html">docs/OFFICIAL-0.2.26.en.md</a> /
 <a href="docs/OFFICIAL-0.2.26.es.html">es</a> ·
 <a href="docs/OFFICIAL-LONG.en.html">OFFICIAL-LONG.en.md</a> /

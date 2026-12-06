@@ -135,6 +135,38 @@ RTX 5090 32 GB, <strong>2026-12-06</strong>.</p>
 <code>reasoning_effort=off</code>. Calidad: mismas 100 preguntas GSM8K, seed 42, greedy,
 reasoning high. Visión (<code>42</code> → <code>42</code>), tools en paralelo y reasoning
 off/low/high pasaron en los cuatro perfiles.</p>
+<h3 id="velocidad-a-1m">Velocidad a 1M</h3>
+<table>
+<thead>
+<tr>
+<th>Perfil</th>
+<th style="text-align: right;">Prefill</th>
+<th style="text-align: right;">TTFT / primera respuesta</th>
+<th style="text-align: right;">Decode (needle de 11 tokens)</th>
+<th style="text-align: right;">Decode a 64K (256 tok)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>q4-1m</code></td>
+<td style="text-align: right;"><strong>2.324,5 tok/s</strong></td>
+<td style="text-align: right;"><strong>430,2 s</strong> (7m10s)</td>
+<td style="text-align: right;">161,1 tok/s</td>
+<td style="text-align: right;">336,8 tok/s</td>
+</tr>
+<tr>
+<td><code>iq4-1m</code></td>
+<td style="text-align: right;"><strong>2.375,4 tok/s</strong></td>
+<td style="text-align: right;"><strong>421,0 s</strong> (7m01s)</td>
+<td style="text-align: right;">174,9 tok/s</td>
+<td style="text-align: right;">319,0 tok/s</td>
+</tr>
+</tbody>
+</table>
+<p>El decode a 1M es una muestra corta de 11 tokens; la columna de 64K es el bench
+sostenido de 256 tokens. Ambos prompts de 1M fueron 999.924 tokens reales y
+devolvieron el código exacto. La petición completa tardó 431,0 s (Q4) /
+421,7 s (IQ4).</p>
 <h2 id="lectura">Lectura</h2>
 <ul>
 <li><strong>1M es real.</strong> Ambos quants recuperaron un código enterrado al principio de

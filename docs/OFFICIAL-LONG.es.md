@@ -18,6 +18,18 @@ Decode en tok/s; TTFT en segundos. Bench de 3 prompts y 256 tokens,
 reasoning high. Visión (`42` → `42`), tools en paralelo y reasoning
 off/low/high pasaron en los cuatro perfiles.
 
+### Velocidad a 1M
+
+| Perfil | Prefill | TTFT / primera respuesta | Decode (needle de 11 tokens) | Decode a 64K (256 tok) |
+|---|---:|---:|---:|---:|
+| `q4-1m` | **2.324,5 tok/s** | **430,2 s** (7m10s) | 161,1 tok/s | 336,8 tok/s |
+| `iq4-1m` | **2.375,4 tok/s** | **421,0 s** (7m01s) | 174,9 tok/s | 319,0 tok/s |
+
+El decode a 1M es una muestra corta de 11 tokens; la columna de 64K es el bench
+sostenido de 256 tokens. Ambos prompts de 1M fueron 999.924 tokens reales y
+devolvieron el código exacto. La petición completa tardó 431,0 s (Q4) /
+421,7 s (IQ4).
+
 ## Lectura
 
 - **1M es real.** Ambos quants recuperaron un código enterrado al principio de

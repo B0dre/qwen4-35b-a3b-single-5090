@@ -135,6 +135,37 @@ RTX 5090 32 GB, <strong>2026-12-06</strong>.</p>
 <code>reasoning_effort=off</code>. Quality is the same 100 GSM8K questions, seed 42,
 greedy, reasoning high. Vision (<code>42</code> → <code>42</code>), parallel tools and reasoning
 off/low/high passed on all four profiles.</p>
+<h3 id="speed-at-1m">Speed at 1M</h3>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th style="text-align: right;">Prefill</th>
+<th style="text-align: right;">TTFT / first answer</th>
+<th style="text-align: right;">Decode (11-token needle)</th>
+<th style="text-align: right;">Decode at 64K (256 tok)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>q4-1m</code></td>
+<td style="text-align: right;"><strong>2,324.5 tok/s</strong></td>
+<td style="text-align: right;"><strong>430.2 s</strong> (7m10s)</td>
+<td style="text-align: right;">161.1 tok/s</td>
+<td style="text-align: right;">336.8 tok/s</td>
+</tr>
+<tr>
+<td><code>iq4-1m</code></td>
+<td style="text-align: right;"><strong>2,375.4 tok/s</strong></td>
+<td style="text-align: right;"><strong>421.0 s</strong> (7m01s)</td>
+<td style="text-align: right;">174.9 tok/s</td>
+<td style="text-align: right;">319.0 tok/s</td>
+</tr>
+</tbody>
+</table>
+<p>The 1M decode is a short 11-token sample; the 64K column is the sustained
+256-token bench. Both 1M prompts were 999,924 real tokens and returned the
+secret exactly. The full request took 431.0 s (Q4) / 421.7 s (IQ4).</p>
 <h2 id="what-the-numbers-mean">What the numbers mean</h2>
 <ul>
 <li><strong>1M is real.</strong> Both quants retrieved a code buried at the start of a

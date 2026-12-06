@@ -81,7 +81,7 @@ de 32 GB</strong> (<code>sm_120</code>): <strong>512K de contexto</strong>, <str
 <li><strong>Contexto y memoria:</strong> <strong>524.288 tokens</strong> con KV int8 y <strong>YaRN ×2</strong>; 10.240/10.240 expertos en VRAM; PLE en RAM; encoder de visión GPU elástico.</li>
 <li><strong>Verificado:</strong> needle exacto a <strong>505.452 tokens</strong>; <strong>GSM8K 100: 98/100</strong>; visión (<code>42</code> → <code>42</code>), tools en paralelo y reasoning off/low/high.</li>
 <li><strong>Single-stream:</strong> <strong>452–478 tok/s de decode</strong>, <strong>0,43 s TTFT a 2K</strong>, <strong>8,24 s a 64K</strong>.</li>
-<li><strong>1M oficial validado:</strong> needle exacto a <strong>999.923 tokens</strong> con el motor oficial 0.2.26 (Q4_K_XL 431 s, IQ4_XS 422 s); el custom 512K sigue siendo el diario más rápido.</li>
+<li><strong>1M oficial validado:</strong> needle exacto a <strong>999.923 tokens</strong> con el motor oficial 0.2.26 (Q4_K_XL 431 s, IQ4_XS 422 s; prefill ~2,3k tok/s, TTFT ~7 min); el custom 512K sigue siendo el diario más rápido.</li>
 </ul>
 <p><strong>English:</strong> <a href="README.html">README.md</a></p>
 <hr>
@@ -307,7 +307,10 @@ compensa.</p>
 </table>
 <p>*Q4 512K a 64K es un outlier de presión de memoria. <strong>1M funciona exacto</strong>,
 pero Q4 está al límite de VRAM y el motor oficial tarda ~146 s para 505K frente
-a 75,7 s del custom 512K. Datos completos:
+a 75,7 s del custom 512K. A 1M: Q4 prefill <strong>2.324,5 tok/s</strong>, TTFT <strong>430,2 s</strong>,
+decode 161,1 tok/s en el needle de 11 tokens; IQ4 prefill <strong>2.375,4 tok/s</strong>,
+TTFT <strong>421,0 s</strong>, decode 174,9 tok/s. Las columnas de 64K son decode sostenido
+de 256 tokens. Datos completos:
 <a href="docs/OFFICIAL-0.2.26.es.html">docs/OFFICIAL-0.2.26.es.md</a> /
 <a href="docs/OFFICIAL-0.2.26.en.html">en</a> ·
 <a href="docs/OFFICIAL-LONG.es.html">OFFICIAL-LONG.es.md</a> /

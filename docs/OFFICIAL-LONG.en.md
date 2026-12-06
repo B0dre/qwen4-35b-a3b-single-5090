@@ -18,6 +18,17 @@ Decode is tok/s; TTFT is seconds. Bench uses 3 prompts and 256 output tokens,
 greedy, reasoning high. Vision (`42` → `42`), parallel tools and reasoning
 off/low/high passed on all four profiles.
 
+### Speed at 1M
+
+| Profile | Prefill | TTFT / first answer | Decode (11-token needle) | Decode at 64K (256 tok) |
+|---|---:|---:|---:|---:|
+| `q4-1m` | **2,324.5 tok/s** | **430.2 s** (7m10s) | 161.1 tok/s | 336.8 tok/s |
+| `iq4-1m` | **2,375.4 tok/s** | **421.0 s** (7m01s) | 174.9 tok/s | 319.0 tok/s |
+
+The 1M decode is a short 11-token sample; the 64K column is the sustained
+256-token bench. Both 1M prompts were 999,924 real tokens and returned the
+secret exactly. The full request took 431.0 s (Q4) / 421.7 s (IQ4).
+
 ## What the numbers mean
 
 - **1M is real.** Both quants retrieved a code buried at the start of a

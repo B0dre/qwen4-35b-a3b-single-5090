@@ -11,7 +11,7 @@ Single-user serving recipe for **`Qwen/Qwen4-35B-A3B`** on one **NVIDIA RTX
 - **Context & memory:** **524,288 tokens** with int8 KV and **YaRN ×2**; 10,240/10,240 experts resident in VRAM; PLE in RAM; vision encoder elastic on GPU.
 - **Verified:** **505,452-token needle exact**; **GSM8K 100: 98/100**; vision (`42` → `42`), parallel tools, reasoning off/low/high.
 - **Single-stream:** **452–478 tok/s decode**, **0.43 s TTFT @ 2K**, **8.24 s @ 64K**.
-- **Official 1M validated:** **999,923-token needle exact** with the official 0.2.26 engine (Q4_K_XL 431 s, IQ4_XS 422 s); custom 512K remains the faster daily driver.
+- **Official 1M validated:** **999,923-token needle exact** with the official 0.2.26 engine (Q4_K_XL 431 s, IQ4_XS 422 s; prefill ~2.3k tok/s, TTFT ~7 min); custom 512K remains the faster daily driver.
 
 **Español:** [README.es.md](README.es.md)
 
@@ -108,7 +108,10 @@ We also validated **512K and 1M** on the official engine (no YaRN; native 1M,
 
 \*Q4 512K at 64K is a memory-pressure outlier. **1M works exactly**, but Q4 is
 at the VRAM edge and the official engine takes ~146 s for 505K vs 75.7 s for
-the custom 512K. Full data:
+the custom 512K. At 1M: Q4 prefill **2,324.5 tok/s**, TTFT **430.2 s**, decode
+161.1 tok/s on the 11-token needle; IQ4 prefill **2,375.4 tok/s**, TTFT
+**421.0 s**, decode 174.9 tok/s. The 64K columns are sustained 256-token
+decodes. Full data:
 [docs/OFFICIAL-0.2.26.en.md](docs/OFFICIAL-0.2.26.en.md) /
 [es](docs/OFFICIAL-0.2.26.es.md) ·
 [OFFICIAL-LONG.en.md](docs/OFFICIAL-LONG.en.md) /

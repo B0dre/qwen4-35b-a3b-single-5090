@@ -11,7 +11,7 @@ de 32 GB** (`sm_120`): **512K de contexto**, **visión GPU**, **tool calling**,
 - **Contexto y memoria:** **524.288 tokens** con KV int8 y **YaRN ×2**; 10.240/10.240 expertos en VRAM; PLE en RAM; encoder de visión GPU elástico.
 - **Verificado:** needle exacto a **505.452 tokens**; **GSM8K 100: 98/100**; visión (`42` → `42`), tools en paralelo y reasoning off/low/high.
 - **Single-stream:** **452–478 tok/s de decode**, **0,43 s TTFT a 2K**, **8,24 s a 64K**.
-- **1M oficial validado:** needle exacto a **999.923 tokens** con el motor oficial 0.2.26 (Q4_K_XL 431 s, IQ4_XS 422 s); el custom 512K sigue siendo el diario más rápido.
+- **1M oficial validado:** needle exacto a **999.923 tokens** con el motor oficial 0.2.26 (Q4_K_XL 431 s, IQ4_XS 422 s; prefill ~2,3k tok/s, TTFT ~7 min); el custom 512K sigue siendo el diario más rápido.
 
 **English:** [README.md](README.md)
 
@@ -110,7 +110,10 @@ También validamos **512K y 1M** en el motor oficial (sin YaRN; 1M nativo,
 
 \*Q4 512K a 64K es un outlier de presión de memoria. **1M funciona exacto**,
 pero Q4 está al límite de VRAM y el motor oficial tarda ~146 s para 505K frente
-a 75,7 s del custom 512K. Datos completos:
+a 75,7 s del custom 512K. A 1M: Q4 prefill **2.324,5 tok/s**, TTFT **430,2 s**,
+decode 161,1 tok/s en el needle de 11 tokens; IQ4 prefill **2.375,4 tok/s**,
+TTFT **421,0 s**, decode 174,9 tok/s. Las columnas de 64K son decode sostenido
+de 256 tokens. Datos completos:
 [docs/OFFICIAL-0.2.26.es.md](docs/OFFICIAL-0.2.26.es.md) /
 [en](docs/OFFICIAL-0.2.26.en.md) ·
 [OFFICIAL-LONG.es.md](docs/OFFICIAL-LONG.es.md) /
