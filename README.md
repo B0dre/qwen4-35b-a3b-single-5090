@@ -272,6 +272,17 @@ in this README are under `results/512k/`, `results/256k/`,
 - The model license and the Strata MIT license are separate; see
   [NOTICE.md](NOTICE.md).
 
+## Local preview
+
+```bash
+python3 scripts/build_site.py
+python3 -m http.server 7860 --bind 0.0.0.0
+```
+
+`index.html` is the rendered README; `README.es.html` is the Spanish version.
+Links to the other Markdown files are rewritten to their generated `.html`
+pages.
+
 ## Credits
 
 - Qwen4-35B-A3B by Qwen; GGUF by Unsloth.

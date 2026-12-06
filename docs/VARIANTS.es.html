@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qwen4-35B-A3B 256K: IQ4_XS vs Q4_K_XL en RTX 5090</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: #0d1117; color: #c9d1d9;
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+a { color: #58a6ff; text-decoration: none; }
+a:hover { text-decoration: underline; }
+.site-header {
+  position: sticky; top: 0; z-index: 10; backdrop-filter: blur(12px);
+  background: rgba(13,17,23,.88); border-bottom: 1px solid #21262d;
+}
+.site-header .wrap {
+  max-width: 1120px; margin: 0 auto; padding: 13px 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.brand { color: #f0f6fc; font-weight: 700; letter-spacing: .01em; }
+.brand span { color: #2dd4bf; font-weight: 500; }
+nav { display: flex; gap: 16px; font-size: 14px; }
+nav a[aria-current="page"] { color: #f0f6fc; font-weight: 600; }
+main {
+  max-width: 1120px; margin: 0 auto; padding: 34px 24px 80px;
+}
+h1, h2, h3, h4 { color: #f0f6fc; line-height: 1.25; margin-top: 1.6em; }
+h1 { font-size: 2.15rem; border-bottom: 1px solid #21262d; padding-bottom: .35em; }
+h2 { font-size: 1.55rem; border-bottom: 1px solid #21262d; padding-bottom: .25em; }
+h3 { font-size: 1.22rem; }
+p, li { color: #c9d1d9; }
+strong { color: #f0f6fc; }
+blockquote {
+  margin: 1.2em 0; padding: .8em 1.1em; border-left: 4px solid #2dd4bf;
+  background: #0f1830; color: #b7c7e0; border-radius: 0 8px 8px 0;
+}
+code {
+  background: #161b22; border: 1px solid #21262d; border-radius: 6px;
+  padding: .12em .35em; font: .88em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #e6edf3;
+}
+pre {
+  background: #0b1220; border: 1px solid #21262d; border-radius: 10px;
+  padding: 16px 18px; overflow: auto; line-height: 1.5;
+}
+pre code { background: none; border: 0; padding: 0; font-size: .88em; }
+table { width: 100%; border-collapse: collapse; margin: 1.1em 0; display: block; overflow-x: auto; }
+th, td { border: 1px solid #30363d; padding: 8px 11px; text-align: left; vertical-align: top; }
+th { background: #161b22; color: #f0f6fc; }
+tr:nth-child(even) td { background: #0f141c; }
+img { max-width: 100%; height: auto; border-radius: 12px; border: 1px solid #21262d; }
+hr { border: 0; border-top: 1px solid #21262d; margin: 2em 0; }
+.footer { max-width: 1120px; margin: 0 auto; padding: 0 24px 40px; color: #8b949e; font-size: 13px; }
+.footer a { color: #8b949e; }
+@media (max-width: 700px) {
+  .site-header .wrap { align-items: flex-start; flex-direction: column; }
+  main { padding: 24px 16px 60px; }
+  h1 { font-size: 1.7rem; }
+}
+</style>
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <div class="brand">Qwen4-35B-A3B <span>Single-5090</span></div>
+  <nav><a href="../index.html">← Index</a></nav>
+</div></header>
+<main>
+<h1 id="qwen4-35b-a3b-256k-iq4_xs-vs-q4_k_xl-en-rtx-5090">Qwen4-35B-A3B 256K: IQ4_XS vs Q4_K_XL en RTX 5090</h1>
+<p>Comparación medida el <strong>2026-12-04</strong> con el mismo motor Strata 0.1.73, mismo
+contexto y mismos flags. Objetivo: decidir si merece la pena subir de
+<code>UD-IQ4_XS</code> a <code>UD-Q4_K_XL</code> a 256K con visión y tools.</p>
+<blockquote>
+<p><strong>Actualización con Strata oficial 0.2.26:</strong> con el motor oficial 0.1.74,
+<code>Q4_K_XL</code> hizo <strong>99/100</strong> (3 de 3 pasadas) frente a <strong>98/100</strong> de IQ4_XS, y
+fue ~5% más rápido a 2–32K pero ~5% más lento a 64K y +4 GB de VRAM. El Loop
+no mejoró GSM8K y fue ~2,5× más lento. Ver
+<a href="OFFICIAL-0.2.26.es.html">OFFICIAL-0.2.26.es.md</a>.
+La conclusión de esta página aplica al build custom 0.1.73.</p>
+</blockquote>
+<h2 id="configuracion-identica">Configuración idéntica</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>IQ4_XS</th>
+<th>Q4_K_XL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Perfil</td>
+<td><code>server-256k.json</code></td>
+<td><code>server-256k-q4kxl.json</code></td>
+</tr>
+<tr>
+<td>Contexto</td>
+<td>262.144</td>
+<td>262.144</td>
+</tr>
+<tr>
+<td>KV</td>
+<td>int8</td>
+<td>int8</td>
+</tr>
+<tr>
+<td>Prefill</td>
+<td>1024</td>
+<td>1024</td>
+</tr>
+<tr>
+<td>MTP</td>
+<td>Q4_0 + draft vocab</td>
+<td>Q4_0 + draft vocab</td>
+</tr>
+<tr>
+<td>Visión</td>
+<td>GPU</td>
+<td>GPU</td>
+</tr>
+<tr>
+<td>Tools</td>
+<td>sí</td>
+<td>sí</td>
+</tr>
+<tr>
+<td>Expertos en VRAM</td>
+<td>16,25 GiB</td>
+<td>19,92 GiB</td>
+</tr>
+</tbody>
+</table>
+<h2 id="velocidad-c1-256-tokens">Velocidad (c=1, 256 tokens)</h2>
+<table>
+<thead>
+<tr>
+<th>Prueba</th>
+<th style="text-align: right;">IQ4_XS</th>
+<th style="text-align: right;">Q4_K_XL</th>
+<th style="text-align: right;">Diferencia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2K TTFT</td>
+<td style="text-align: right;">0,430 s</td>
+<td style="text-align: right;">0,433 s</td>
+<td style="text-align: right;">+0,7%</td>
+</tr>
+<tr>
+<td>2K decode</td>
+<td style="text-align: right;">408,1 tok/s</td>
+<td style="text-align: right;"><strong>426,3 tok/s</strong></td>
+<td style="text-align: right;">+4,5%</td>
+</tr>
+<tr>
+<td>8K TTFT</td>
+<td style="text-align: right;"><strong>1,284 s</strong></td>
+<td style="text-align: right;">1,296 s</td>
+<td style="text-align: right;">+0,9%</td>
+</tr>
+<tr>
+<td>8K decode</td>
+<td style="text-align: right;">428,2 tok/s</td>
+<td style="text-align: right;"><strong>433,3 tok/s</strong></td>
+<td style="text-align: right;">+1,2%</td>
+</tr>
+<tr>
+<td>32K TTFT</td>
+<td style="text-align: right;"><strong>4,641 s</strong></td>
+<td style="text-align: right;">4,771 s</td>
+<td style="text-align: right;">+2,8%</td>
+</tr>
+<tr>
+<td>32K decode</td>
+<td style="text-align: right;"><strong>452,8 tok/s</strong></td>
+<td style="text-align: right;">443,9 tok/s</td>
+<td style="text-align: right;">−2,0%</td>
+</tr>
+<tr>
+<td>64K TTFT</td>
+<td style="text-align: right;"><strong>8,843 s</strong></td>
+<td style="text-align: right;">9,112 s</td>
+<td style="text-align: right;">+3,0%</td>
+</tr>
+<tr>
+<td>64K decode</td>
+<td style="text-align: right;"><strong>423,9 tok/s</strong></td>
+<td style="text-align: right;">403,4 tok/s</td>
+<td style="text-align: right;">−4,8%</td>
+</tr>
+<tr>
+<td>VRAM pico</td>
+<td style="text-align: right;"><strong>24.531 MiB</strong></td>
+<td style="text-align: right;">28.607 MiB</td>
+<td style="text-align: right;"><strong>+4.076 MiB</strong></td>
+</tr>
+</tbody>
+</table>
+<p>2K/8K: 3 prompts. 32K/64K: media de 3 prompts (la primera pasada de 1 prompt
+dio un 32K anómalo; se repitió).</p>
+<h2 id="calidad-gsm8k-100">Calidad (GSM8K 100)</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">IQ4_XS</th>
+<th style="text-align: right;">Q4_K_XL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Aciertos</td>
+<td style="text-align: right;"><strong>98/100</strong></td>
+<td style="text-align: right;"><strong>98/100</strong></td>
+</tr>
+<tr>
+<td>Fallos de parseo</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Wall</td>
+<td style="text-align: right;"><strong>79,8 s</strong></td>
+<td style="text-align: right;">83,9 s</td>
+</tr>
+<tr>
+<td>Fallos</td>
+<td style="text-align: right;">#42, #63</td>
+<td style="text-align: right;">#42, #56</td>
+</tr>
+</tbody>
+</table>
+<p>Ambos fallan <strong>#42</strong> (respuesta 240, oro 150). IQ4_XS falla #63 (30, oro 45);
+Q4_K_XL falla #56 (16,5, oro 16). Neto: <strong>empate</strong>.</p>
+<h2 id="vision-tools-y-reasoning">Visión, tools y reasoning</h2>
+<p>Los dos perfiles pasaron el smoke completo:</p>
+<ul>
+<li>Imagen 512×512 con “42” → <code>42</code>.</li>
+<li><code>get_weather</code> Madrid + <code>get_time</code> París en paralelo, JSON válido.</li>
+<li>Reasoning <code>off</code> / <code>low</code> / <code>high</code> correcto.</li>
+</ul>
+<h2 id="conclusion-build-custom-0173">Conclusión (build custom 0.1.73)</h2>
+<p><strong>Con el build custom, no merece la pena subir a Q4_K_XL a 256K.</strong> El GSM8K
+queda igual (98/100), no hay ganancia de velocidad consistente y cuesta
+<strong>+4 GB de VRAM</strong>; a 32K/64K es ligeramente más lento. Además, a 512K Q4_K_XL
+probablemente no cabría. Con el motor oficial 0.2.26 la balanza cambia solo un
+punto de GSM8K (99 vs 98), insuficiente para migrar el diario; ver la
+comparativa oficial.</p>
+<p>IQ4_XS se queda como titular a 256K y 512K. Q4_K_XL queda descargado y con pack
+listo por si una tarea concreta muestra una mejora de calidad que GSM8K no
+captura; no se carga por defecto.</p>
+<h2 id="reproducir">Reproducir</h2>
+<pre><code class="language-bash"># desde este repo, con la GPU libre:
+./run.sh bench 256k
+./run.sh bench 256k-q4kxl
+</code></pre>
+<p>Resultados crudos: <code>results/256k/</code> y <code>results/q4kxl-256k/</code>.</p>
+</main>
+<footer class="footer">
+  Rendered from <code>docs/VARIANTS.es.md</code> ·
+  <a href="../index.html">index</a> · local preview
+</footer>
+</body>
+</html>

@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Receta Qwen4-35B-A3B Single-5090 (RTX 5090 32 GB, SM120)</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: #0d1117; color: #c9d1d9;
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+a { color: #58a6ff; text-decoration: none; }
+a:hover { text-decoration: underline; }
+.site-header {
+  position: sticky; top: 0; z-index: 10; backdrop-filter: blur(12px);
+  background: rgba(13,17,23,.88); border-bottom: 1px solid #21262d;
+}
+.site-header .wrap {
+  max-width: 1120px; margin: 0 auto; padding: 13px 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.brand { color: #f0f6fc; font-weight: 700; letter-spacing: .01em; }
+.brand span { color: #2dd4bf; font-weight: 500; }
+nav { display: flex; gap: 16px; font-size: 14px; }
+nav a[aria-current="page"] { color: #f0f6fc; font-weight: 600; }
+main {
+  max-width: 1120px; margin: 0 auto; padding: 34px 24px 80px;
+}
+h1, h2, h3, h4 { color: #f0f6fc; line-height: 1.25; margin-top: 1.6em; }
+h1 { font-size: 2.15rem; border-bottom: 1px solid #21262d; padding-bottom: .35em; }
+h2 { font-size: 1.55rem; border-bottom: 1px solid #21262d; padding-bottom: .25em; }
+h3 { font-size: 1.22rem; }
+p, li { color: #c9d1d9; }
+strong { color: #f0f6fc; }
+blockquote {
+  margin: 1.2em 0; padding: .8em 1.1em; border-left: 4px solid #2dd4bf;
+  background: #0f1830; color: #b7c7e0; border-radius: 0 8px 8px 0;
+}
+code {
+  background: #161b22; border: 1px solid #21262d; border-radius: 6px;
+  padding: .12em .35em; font: .88em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #e6edf3;
+}
+pre {
+  background: #0b1220; border: 1px solid #21262d; border-radius: 10px;
+  padding: 16px 18px; overflow: auto; line-height: 1.5;
+}
+pre code { background: none; border: 0; padding: 0; font-size: .88em; }
+table { width: 100%; border-collapse: collapse; margin: 1.1em 0; display: block; overflow-x: auto; }
+th, td { border: 1px solid #30363d; padding: 8px 11px; text-align: left; vertical-align: top; }
+th { background: #161b22; color: #f0f6fc; }
+tr:nth-child(even) td { background: #0f141c; }
+img { max-width: 100%; height: auto; border-radius: 12px; border: 1px solid #21262d; }
+hr { border: 0; border-top: 1px solid #21262d; margin: 2em 0; }
+.footer { max-width: 1120px; margin: 0 auto; padding: 0 24px 40px; color: #8b949e; font-size: 13px; }
+.footer a { color: #8b949e; }
+@media (max-width: 700px) {
+  .site-header .wrap { align-items: flex-start; flex-direction: column; }
+  main { padding: 24px 16px 60px; }
+  h1 { font-size: 1.7rem; }
+}
+</style>
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <div class="brand">Qwen4-35B-A3B <span>Single-5090</span></div>
+  <nav><a href="index.html">English</a><a href="README.es.html" aria-current="page">Español</a></nav>
+</div></header>
+<main>
+<h1 id="receta-qwen4-35b-a3b-single-5090-rtx-5090-32-gb-sm120">Receta Qwen4-35B-A3B Single-5090 (RTX 5090 32 GB, SM120)</h1>
+<p><img alt="Tarjeta de benchmark Qwen4-35B-A3B Single-5090" src="assets/benchmark-card.png"></p>
+<p>Receta de serving para <strong><code>Qwen/Qwen4-35B-A3B</code></strong> en una sola <strong>NVIDIA RTX 5090
+de 32 GB</strong> (<code>sm_120</code>): <strong>512K de contexto</strong>, <strong>visión GPU</strong>, <strong>tool calling</strong>,
+<strong>MTP</strong> y el mayor decode single-stream que medimos.</p>
+<ul>
+<li><strong>Modelo:</strong> <a href="https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF"><code>unsloth/Qwen4-35B-A3B-GGUF</code></a> <code>UD-IQ4_XS</code> (32,0 GB: shard 1 + PLE shard 2), <code>MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf</code> y <code>mmproj-F16.gguf</code>.</li>
+<li><strong>Motor:</strong> <a href="https://github.com/alesha-pro/Strata"><code>alesha-pro/Strata</code></a>, rama <code>qwen4-opt</code>, commit <code>3c7556d</code>, engine <strong>0.1.73</strong>, geometría <code>q4_lite</code>, CUDA 13.2, <code>sm_120</code>.</li>
+<li><strong>Contexto y memoria:</strong> <strong>524.288 tokens</strong> con KV int8 y <strong>YaRN ×2</strong>; 10.240/10.240 expertos en VRAM; PLE en RAM; encoder de visión GPU elástico.</li>
+<li><strong>Verificado:</strong> needle exacto a <strong>505.452 tokens</strong>; <strong>GSM8K 100: 98/100</strong>; visión (<code>42</code> → <code>42</code>), tools en paralelo y reasoning off/low/high.</li>
+<li><strong>Single-stream:</strong> <strong>452–478 tok/s de decode</strong>, <strong>0,43 s TTFT a 2K</strong>, <strong>8,24 s a 64K</strong>.</li>
+</ul>
+<p><strong>English:</strong> <a href="README.html">README.md</a></p>
+<hr>
+<h2 id="resultados-principales-rtx-5090-32-gb">Resultados principales (RTX 5090 32 GB)</h2>
+<p>Todos los números tienen su JSON crudo en <a href="results/"><code>results/</code></a>. Bench: una
+petición cada vez, 256 tokens de salida, <code>reasoning_effort=off</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Prueba</th>
+<th style="text-align: right;">TTFT</th>
+<th style="text-align: right;">Decode tok/s</th>
+<th style="text-align: right;">E2E tok/s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2K in / 256 out, c=1</td>
+<td style="text-align: right;">0,431 s</td>
+<td style="text-align: right;"><strong>452,4</strong></td>
+<td style="text-align: right;">256,3</td>
+</tr>
+<tr>
+<td>8K in / 256 out, c=1</td>
+<td style="text-align: right;">1,138 s</td>
+<td style="text-align: right;"><strong>477,5</strong></td>
+<td style="text-align: right;">152,0</td>
+</tr>
+<tr>
+<td>32K in / 256 out, c=1</td>
+<td style="text-align: right;">4,207 s</td>
+<td style="text-align: right;"><strong>451,1</strong></td>
+<td style="text-align: right;">49,9</td>
+</tr>
+<tr>
+<td>64K in / 256 out, c=1</td>
+<td style="text-align: right;">8,241 s</td>
+<td style="text-align: right;"><strong>442,3</strong></td>
+<td style="text-align: right;">28,1</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>VRAM:</strong> 27.861 MiB en reposo (visión descargada) / <strong>29.474 MiB con visión</strong>.</li>
+<li><strong>Prefill:</strong> 6,7–7,8k tok/s (6.709 tok/s a 505K; 7.781 tok/s a 64K).</li>
+<li><strong>Prompt de 64K:</strong> 63.725 tokens reales; ningún bench pasa de 64K.</li>
+<li><strong>Contexto largo:</strong> needle de 505.452 tokens, <strong>exacto</strong>, <strong>75,7 s</strong> TTFT (6.709 tok/s de prefill).</li>
+<li><strong>Calidad:</strong> GSM8K 100, seed 42, greedy, reasoning high: <strong>98/100</strong>, 0 fallos de parseo.</li>
+<li><strong>Funciones:</strong> visión GPU 951 MiB (elástica), tools en paralelo, niveles de reasoning.</li>
+<li><strong>El batch no es el objetivo:</strong> 2×131K / 4×64K se quedan en <strong>~122 tok/s agregados</strong>; para 4 agentes concurrentes SGLang DFlash2 (447–460 tok/s) es muy superior.</li>
+</ul>
+<h3 id="perfil-256k-menos-vram-mas-margen">Perfil 256K (menos VRAM / más margen)</h3>
+<p>El mismo modelo con ventana de 262.144 tokens, sin YaRN, visión GPU, prefill 1024:</p>
+<table>
+<thead>
+<tr>
+<th>Prueba</th>
+<th style="text-align: right;">TTFT</th>
+<th style="text-align: right;">Decode tok/s</th>
+<th style="text-align: right;">E2E tok/s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2K</td>
+<td style="text-align: right;">0,430 s</td>
+<td style="text-align: right;">408,1</td>
+<td style="text-align: right;">244,1</td>
+</tr>
+<tr>
+<td>8K</td>
+<td style="text-align: right;">1,284 s</td>
+<td style="text-align: right;">428,2</td>
+<td style="text-align: right;">137,6</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">4,641 s</td>
+<td style="text-align: right;">452,8</td>
+<td style="text-align: right;">49,2</td>
+</tr>
+<tr>
+<td>64K</td>
+<td style="text-align: right;">8,843 s</td>
+<td style="text-align: right;">423,9</td>
+<td style="text-align: right;">27,2</td>
+</tr>
+</tbody>
+</table>
+<p>VRAM <strong>24.531 MiB</strong>; GSM8K <strong>98/100</strong>. Úsalo si compartes la 5090 con otras
+tareas o quieres más VRAM libre.</p>
+<hr>
+<h2 id="por-que-esta-es-la-mejor-receta-en-una-5090">Por qué esta es la mejor receta en una 5090</h2>
+<h3 id="los-512k-son-reales-no-solo-una-configuracion">Los 512K son reales, no solo una configuración</h3>
+<p>El modelo fue entrenado a 262.144 tokens. El perfil 512K usa
+<code>--rope-scaling yarn --rope-scale 2</code>; un código secreto enterrado al principio
+de un prompt de <strong>505.452 tokens</strong> se recuperó exacto en <strong>75,7 s</strong>. Sin YaRN
+el engine avisa de que las posiciones por encima de 262K usan ángulos no
+entrenados.</p>
+<h3 id="iq4_xs-es-mejor-que-q4_k_xl-para-el-dia-a-dia">IQ4_XS es mejor que Q4_K_XL para el día a día</h3>
+<p>También montamos y probamos <strong>UD-Q4_K_XL</strong> (mismo engine, mismo 256K, visión GPU):</p>
+<table>
+<thead>
+<tr>
+<th>256K, engine custom</th>
+<th style="text-align: right;">IQ4_XS</th>
+<th style="text-align: right;">Q4_K_XL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GSM8K 100</td>
+<td style="text-align: right;"><strong>98/100</strong></td>
+<td style="text-align: right;"><strong>98/100</strong></td>
+</tr>
+<tr>
+<td>Decode 32K</td>
+<td style="text-align: right;"><strong>452,8 tok/s</strong></td>
+<td style="text-align: right;">443,9 tok/s</td>
+</tr>
+<tr>
+<td>Decode 64K</td>
+<td style="text-align: right;"><strong>423,9 tok/s</strong></td>
+<td style="text-align: right;">403,4 tok/s</td>
+</tr>
+<tr>
+<td>VRAM</td>
+<td style="text-align: right;"><strong>24.531 MiB</strong></td>
+<td style="text-align: right;">28.607 MiB</td>
+</tr>
+</tbody>
+</table>
+<p>Q4_K_XL cuesta <strong>+4 GB</strong> y no mejora GSM8K con el engine custom 0.1.73. Queda
+solo como perfil opcional. Datos completos:
+<a href="docs/VARIANTS.es.html">docs/VARIANTS.es.md</a> /
+<a href="docs/VARIANTS.en.html">en</a>.</p>
+<h3 id="probamos-strata-oficial-0226-pero-no-es-el-diario">Probamos Strata oficial 0.2.26, pero no es el diario</h3>
+<p>El engine oficial 0.1.74 (release 0.2.26) soporta ambos quants y añade el
+<strong>Loop</strong>. A 256K:</p>
+<table>
+<thead>
+<tr>
+<th>Oficial 0.2.26</th>
+<th style="text-align: right;">IQ4_XS</th>
+<th style="text-align: right;">Q4_K_XL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GSM8K 100 (3 pasadas)</td>
+<td style="text-align: right;">98/100 (3/3)</td>
+<td style="text-align: right;"><strong>99/100</strong> (3/3)</td>
+</tr>
+<tr>
+<td>Decode 2K</td>
+<td style="text-align: right;">375,7 tok/s</td>
+<td style="text-align: right;"><strong>399,4</strong></td>
+</tr>
+<tr>
+<td>Decode 32K</td>
+<td style="text-align: right;">383,5</td>
+<td style="text-align: right;"><strong>401,6</strong></td>
+</tr>
+<tr>
+<td>Decode 64K</td>
+<td style="text-align: right;"><strong>357,4</strong></td>
+<td style="text-align: right;">339,1</td>
+</tr>
+<tr>
+<td>VRAM</td>
+<td style="text-align: right;"><strong>25.807 MiB</strong></td>
+<td style="text-align: right;">29.883 MiB</td>
+</tr>
+</tbody>
+</table>
+<p>Q4_K_XL gana <strong>una pregunta</strong> (arregla #47; ambos fallan #42), pero usa +4 GB y
+el engine oficial es <strong>8–16% más lento</strong> que nuestro build custom 0.1.73 en
+single-stream. <strong>Loop</strong> (dos pasadas de razonamiento) dio <strong>98/100</strong> en ambos
+quants y tardó <strong>171–188 s</strong> frente a <strong>68–71 s</strong>: no mejora GSM8K y no
+compensa. La release oficial también reporta UD-Q4_K_XL a <strong>1M de tokens en una tarjeta
+de 32 GB</strong> con offload de expertos; nosotros no validamos esa ruta. Datos
+completos: <a href="docs/OFFICIAL-0.2.26.es.html">docs/OFFICIAL-0.2.26.es.md</a> /
+<a href="docs/OFFICIAL-0.2.26.en.html">en</a>.</p>
+<h3 id="sglang-sigue-siendo-el-rey-de-la-concurrencia">SGLang sigue siendo el rey de la concurrencia</h3>
+<p>SGLang DFlash2 mantiene 447–460 tok/s con 4 peticiones reales a 31K–52K de
+contexto. El single-stream de Strata es mucho más rápido y su contexto es mucho
+mayor, pero su scheduler no escala con este modelo. Elige <strong>Strata 512K</strong> para
+un usuario / contexto máximo, <strong>SGLang</strong> para cuatro agentes. Datos completos:
+<a href="docs/SGLANG-VS-STRATA.es.html">docs/SGLANG-VS-STRATA.es.md</a> /
+<a href="docs/SGLANG-VS-STRATA.en.html">en</a>.</p>
+<hr>
+<h2 id="arranque-rapido">Arranque rápido</h2>
+<h3 id="hardware-software-usado">Hardware / software usado</h3>
+<ul>
+<li>NVIDIA RTX 5090 32.607 MiB, driver 595.99.02, CUDA 13.2, SM120.</li>
+<li>AMD Ryzen 9 5950X, 32 hilos, 48 GiB RAM.</li>
+<li>Linux, Python 3.12. El server usa el entorno de
+  <code>/home/server/Escritorio/AI/sglang-main/.venv</code> en esta máquina; pon <code>PYTHON</code>
+  a cualquier entorno con <code>tokenizers</code>, <code>jinja2</code>, <code>numpy</code>, <code>Pillow</code>, <code>requests</code>,
+  <code>psutil</code>.</li>
+<li>Disco: ~50 GB para IQ4_XS + trunk/pack; Q4_K_XL añade ~77 GB.</li>
+</ul>
+<h3 id="1-compilar-strata-qwen4-opt">1. Compilar Strata <code>qwen4-opt</code></h3>
+<pre><code class="language-bash">git clone --branch qwen4-opt https://github.com/alesha-pro/Strata.git
+cd Strata
+git checkout 3c7556d
+export PATH=&quot;/home/server/Escritorio/AI/sglang-main/.venv/bin:$PATH&quot;   # ninja
+cmake -S engine -B build -G Ninja \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DSTRATA_ENABLE_CUDA=ON \
+  -DSTRATA_GEOMETRY=q4_lite \
+  -DCMAKE_CUDA_ARCHITECTURES=120 \
+  -DCUDAToolkit_ROOT=/usr/local/cuda \
+  -DCMAKE_CUDA_COMPILER=/usr/local/cuda/bin/nvcc \
+  -DSTRATA_BUILD_TESTS=OFF
+cmake --build build --target strata -j32
+
+cmake -S terminal/tools/vision -B build-vision-cuda -G Ninja \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DSTRATA_VISION_CUDA=ON \
+  -DCMAKE_CUDA_ARCHITECTURES=120 \
+  -DCUDAToolkit_ROOT=/usr/local/cuda \
+  -DCMAKE_CUDA_COMPILER=/usr/local/cuda/bin/nvcc
+cmake --build build-vision-cuda --target strata-vision -j16
+</code></pre>
+<p><code>q4_lite</code> es obligatorio: es la geometría de 40 capas / 2048 hidden / 256
+expertos. La geometría por defecto <code>flash_next</code> rechaza este GGUF.</p>
+<h3 id="2-descargar-el-modelo">2. Descargar el modelo</h3>
+<pre><code class="language-bash">export MODEL_ROOT=/home/server/models/qwen4-gguf
+hf download unsloth/Qwen4-35B-A3B-GGUF \
+  --include &quot;UD-IQ4_XS/*&quot; --include &quot;MTP/*&quot; --include &quot;mmproj-F16.gguf&quot; \
+  --local-dir &quot;$MODEL_ROOT&quot;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Fichero</th>
+<th style="text-align: right;">Bytes</th>
+<th>SHA256</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf</code></td>
+<td style="text-align: right;">20.516.282.464</td>
+<td><code>513d029c8c267ee07c9d6742dd9958629bb73d4046604524ce3a6734b813120c</code></td>
+</tr>
+<tr>
+<td><code>UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf</code></td>
+<td style="text-align: right;">11.520.258.240</td>
+<td><code>419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4</code></td>
+</tr>
+<tr>
+<td><code>MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf</code></td>
+<td style="text-align: right;">2.006.805.984</td>
+<td><code>397b01d27efe1fc0f3f53bafb33f9d4f065cb1c22d7e4b5d042823e03b571f89</code></td>
+</tr>
+<tr>
+<td><code>mmproj-F16.gguf</code></td>
+<td style="text-align: right;">899.283.200</td>
+<td><code>3805de49141d2695d7d399ec67766b9f9d9b5f7b00050c1f3e78b3793be77ac6</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="3-preparar-trunk-pack-mtp-y-perfil">3. Preparar trunk, pack, MTP y perfil</h3>
+<pre><code class="language-bash">export MODEL_ROOT=/home/server/models/qwen4-gguf
+export STRATA_ROOT=/home/server/models/Strata
+export PYTHON=/home/server/Escritorio/AI/sglang-main/.venv/bin/python
+QUANT=IQ4 ./scripts/prepare.sh
+</code></pre>
+<p>Esto escribe <code>trunk40</code>, <code>pack-trunk40</code> (expertos + dense + tokenizer), el
+runtime MTP Q4_0 con el draft vocab inglés de 40.525 tokens y el perfil 40×256.
+<code>QUANT=Q4</code> prepara el Q4_K_XL opcional; <code>QUANT=all</code> prepara ambos.</p>
+<h3 id="4-arrancar">4. Arrancar</h3>
+<pre><code class="language-bash">./run.sh doctor 512k       # comprueba rutas, sin GPU
+./run.sh serve 512k        # primer plano, 0.0.0.0:7860
+# o
+./run.sh start 512k        # segundo plano + espera de health
+./run.sh stop
+</code></pre>
+<p>Perfiles:</p>
+<table>
+<thead>
+<tr>
+<th>Comando</th>
+<th style="text-align: right;">Contexto</th>
+<th>Modelo</th>
+<th>Nota</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>./run.sh serve 512k</code></td>
+<td style="text-align: right;">524.288</td>
+<td>IQ4_XS</td>
+<td><strong>por defecto / mejor receta</strong></td>
+</tr>
+<tr>
+<td><code>./run.sh serve 256k</code></td>
+<td style="text-align: right;">262.144</td>
+<td>IQ4_XS</td>
+<td>menos VRAM, sin YaRN</td>
+</tr>
+<tr>
+<td><code>./run.sh serve 256k-q4kxl</code></td>
+<td style="text-align: right;">262.144</td>
+<td>Q4_K_XL</td>
+<td>prueba de calidad opcional</td>
+</tr>
+<tr>
+<td><code>./run.sh serve official-q4-256k</code></td>
+<td style="text-align: right;">262.144</td>
+<td>Q4_K_XL</td>
+<td>oficial 0.2.26</td>
+</tr>
+<tr>
+<td><code>./run.sh serve official-q4-256k-loop</code></td>
+<td style="text-align: right;">262.144</td>
+<td>Q4_K_XL + Loop</td>
+<td>oficial 0.2.26</td>
+</tr>
+<tr>
+<td><code>./run.sh serve official-iq4-256k</code></td>
+<td style="text-align: right;">262.144</td>
+<td>IQ4_XS</td>
+<td>oficial 0.2.26</td>
+</tr>
+<tr>
+<td><code>./run.sh serve official-iq4-256k-loop</code></td>
+<td style="text-align: right;">262.144</td>
+<td>IQ4_XS + Loop</td>
+<td>oficial 0.2.26</td>
+</tr>
+</tbody>
+</table>
+<p>Los ficheros de <code>configs/</code> son plantillas con <code>@MODEL_ROOT@</code>,
+<code>@STRATA_ROOT@</code>, <code>@OFFICIAL_ROOT@</code> y <code>@REPO_ROOT@</code>. <code>run.sh</code> los renderiza en
+<code>.runtime/</code> con tus rutas; edita la plantilla solo si cambias la receta.</p>
+<h3 id="5-reproducir-las-mediciones">5. Reproducir las mediciones</h3>
+<pre><code class="language-bash">./run.sh bench 512k        # 2K/8K/32K/64K, arranca y para el server
+./run.sh quality 512k      # GSM8K 100 + smoke de visión/tools/reasoning
+./run.sh longctx 512k      # needle de ~505K
+</code></pre>
+<p>Los scripts escriben recibos nuevos en <code>results/runs/</code>; los recibos congelados
+de este README están en <code>results/512k/</code>, <code>results/256k/</code>,
+<code>results/q4kxl-256k/</code> y <code>results/official/</code>.</p>
+<blockquote>
+<p><strong>No hay API key configurada.</strong> Cualquiera que alcance el puerto 7860 puede
+usar el modelo. Añade <code>"api_key"</code> a un config o <code>--api-key</code> antes de exponerlo.</p>
+</blockquote>
+<hr>
+<h2 id="estructura-del-repo">Estructura del repo</h2>
+<pre><code class="language-text">.
+├── README.md / README.es.md      # inglés / español
+├── assets/benchmark-card.png
+├── configs/
+│   ├── server-512k.json          # plantilla de la mejor receta
+│   ├── server-256k.json
+│   ├── server-256k-q4kxl.json
+│   └── official-0.2.26/          # comparaciones con el oficial 0.1.74
+├── data/gsm8k_test.jsonl         # mismas 100 preguntas
+├── docs/                         # comparativas y detalles EN/ES
+├── results/                      # JSON crudos, congelados
+├── scripts/                      # bench, GSM8K, smoke, longctx, prep
+├── systemd/qwen4-35b-5090.service
+├── run.sh / stop.sh
+└── patches/README.md             # sin parches; commit fijado
+</code></pre>
+<h2 id="recibos-de-resultados">Recibos de resultados</h2>
+<table>
+<thead>
+<tr>
+<th>Carpeta</th>
+<th>Contenido</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>results/512k/</code></td>
+<td>2K/8K/32K/64K, GSM8K, needle 505K, log del engine</td>
+</tr>
+<tr>
+<td><code>results/256k/</code></td>
+<td>baseline IQ4_XS a 256K</td>
+</tr>
+<tr>
+<td><code>results/q4kxl-256k/</code></td>
+<td>comparación Q4_K_XL a 256K</td>
+</tr>
+<tr>
+<td><code>results/official/compare-official-256k/</code></td>
+<td>oficial 0.2.26, cuatro perfiles</td>
+</tr>
+<tr>
+<td><code>results/official/verify-256k/</code></td>
+<td>3× GSM8K de IQ4/Q4 sin Loop</td>
+</tr>
+<tr>
+<td><code>results/sglang/</code></td>
+<td>recibos históricos de SGLang DFlash2/MTP/tuning</td>
+</tr>
+</tbody>
+</table>
+<p><code>results/README.md</code> tiene el mapa completo de ficheros.</p>
+<h2 id="limitaciones">Limitaciones</h2>
+<ul>
+<li>Es una receta <strong>single-user</strong>. Los slots de batch existen, pero el agregado
+  se queda en ~122 tok/s; no la uses para cuatro agentes.</li>
+<li>512K usa 29,5 GB con visión y deja ~3 GB; cierra otros programas de GPU.</li>
+<li>La 5090 es el objetivo. Otras tarjetas necesitan otro <code>--expert-cache</code>,
+  <code>CMAKE_CUDA_ARCHITECTURES</code> y probablemente menos contexto.</li>
+<li>IQ4_XS es un quant de 4 bits; Q4_K_XL es un fallback de más calidad, no una
+  mejora gratis. El 99/100 oficial es +1 pregunta por +4 GB y menos velocidad.</li>
+<li><code>--compat-bf16</code> es necesario para las proyecciones Q8_0 pequeñas de Unsloth;
+  expertos y PLE quedan intactos.</li>
+<li>La licencia del modelo y la MIT de Strata son separadas; ver
+  <a href="NOTICE.html">NOTICE.md</a>.</li>
+</ul>
+<h2 id="vista-local">Vista local</h2>
+<pre><code class="language-bash">python3 scripts/build_site.py
+python3 -m http.server 7860 --bind 0.0.0.0
+</code></pre>
+<p><code>index.html</code> es el README renderizado; <code>README.es.html</code> es la versión española.
+Los enlaces a los demás Markdown se reescriben a sus páginas <code>.html</code>.</p>
+<h2 id="creditos">Créditos</h2>
+<ul>
+<li>Qwen4-35B-A3B de Qwen; GGUF de Unsloth.</li>
+<li>Strata de Niko1221 y contribuidores; rama <code>qwen4-opt</code> de alesha-pro.</li>
+<li>Vision reader y server del proyecto Strata.</li>
+<li>Mediciones, recetas y errores: los recibos de <code>results/</code> de este repo.</li>
+</ul>
+</main>
+<footer class="footer">
+  Rendered from <code>README.es.md</code> ·
+  <a href="index.html">index</a> · local preview
+</footer>
+</body>
+</html>

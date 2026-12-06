@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GSM8K test protocol / Protocolo GSM8K</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: #0d1117; color: #c9d1d9;
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+a { color: #58a6ff; text-decoration: none; }
+a:hover { text-decoration: underline; }
+.site-header {
+  position: sticky; top: 0; z-index: 10; backdrop-filter: blur(12px);
+  background: rgba(13,17,23,.88); border-bottom: 1px solid #21262d;
+}
+.site-header .wrap {
+  max-width: 1120px; margin: 0 auto; padding: 13px 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.brand { color: #f0f6fc; font-weight: 700; letter-spacing: .01em; }
+.brand span { color: #2dd4bf; font-weight: 500; }
+nav { display: flex; gap: 16px; font-size: 14px; }
+nav a[aria-current="page"] { color: #f0f6fc; font-weight: 600; }
+main {
+  max-width: 1120px; margin: 0 auto; padding: 34px 24px 80px;
+}
+h1, h2, h3, h4 { color: #f0f6fc; line-height: 1.25; margin-top: 1.6em; }
+h1 { font-size: 2.15rem; border-bottom: 1px solid #21262d; padding-bottom: .35em; }
+h2 { font-size: 1.55rem; border-bottom: 1px solid #21262d; padding-bottom: .25em; }
+h3 { font-size: 1.22rem; }
+p, li { color: #c9d1d9; }
+strong { color: #f0f6fc; }
+blockquote {
+  margin: 1.2em 0; padding: .8em 1.1em; border-left: 4px solid #2dd4bf;
+  background: #0f1830; color: #b7c7e0; border-radius: 0 8px 8px 0;
+}
+code {
+  background: #161b22; border: 1px solid #21262d; border-radius: 6px;
+  padding: .12em .35em; font: .88em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #e6edf3;
+}
+pre {
+  background: #0b1220; border: 1px solid #21262d; border-radius: 10px;
+  padding: 16px 18px; overflow: auto; line-height: 1.5;
+}
+pre code { background: none; border: 0; padding: 0; font-size: .88em; }
+table { width: 100%; border-collapse: collapse; margin: 1.1em 0; display: block; overflow-x: auto; }
+th, td { border: 1px solid #30363d; padding: 8px 11px; text-align: left; vertical-align: top; }
+th { background: #161b22; color: #f0f6fc; }
+tr:nth-child(even) td { background: #0f141c; }
+img { max-width: 100%; height: auto; border-radius: 12px; border: 1px solid #21262d; }
+hr { border: 0; border-top: 1px solid #21262d; margin: 2em 0; }
+.footer { max-width: 1120px; margin: 0 auto; padding: 0 24px 40px; color: #8b949e; font-size: 13px; }
+.footer a { color: #8b949e; }
+@media (max-width: 700px) {
+  .site-header .wrap { align-items: flex-start; flex-direction: column; }
+  main { padding: 24px 16px 60px; }
+  h1 { font-size: 1.7rem; }
+}
+</style>
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <div class="brand">Qwen4-35B-A3B <span>Single-5090</span></div>
+  <nav><a href="index.html" aria-current="page">English</a><a href="README.es.html">Español</a></nav>
+</div></header>
+<main>
+<h1 id="gsm8k-test-protocol-protocolo-gsm8k">GSM8K test protocol / Protocolo GSM8K</h1>
+<p><code>gsm8k_test.jsonl</code> is the GSM8K test split used for every quality number in
+this repository. The evaluator:</p>
+<ul>
+<li>shuffles with <code>seed=42</code>, takes the first 100 rows;</li>
+<li>uses the same system prompt as <code>scripts/eval_gsm8k.py</code>;</li>
+<li>greedy decoding (<code>temperature=0</code>, <code>top_p=1</code>, <code>top_k=1</code>);</li>
+<li><code>reasoning_effort=high</code>, <code>max_tokens=1536</code>;</li>
+<li>concurrency 4 (unless stated otherwise);</li>
+<li>extracts the last <code>#### &lt;number&gt;</code> or the last number.</li>
+</ul>
+<p>The frozen receipts are in <code>results/512k/gsm8k-100.json</code>,
+<code>results/256k/gsm8k-100.json</code>, <code>results/q4kxl-256k/gsm8k-100.json</code> and
+<code>results/official/verify-256k/</code>.</p>
+<p><code>gsm8k_test.jsonl</code> is included for convenience. Check the GSM8K dataset license
+before redistributing it.</p>
+</main>
+<footer class="footer">
+  Rendered from <code>data/README.md</code> ·
+  <a href="../index.html">index</a> · local preview
+</footer>
+</body>
+</html>

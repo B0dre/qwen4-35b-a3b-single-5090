@@ -1,5 +1,6 @@
 .runtime/
 server.pid
+site.pid
 __pycache__/
 *.pyc
 .venv/
