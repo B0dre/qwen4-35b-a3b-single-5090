@@ -1,0 +1,27 @@
+{
+  "target_tokens": 1000000,
+  "prompt_tokens": 999923,
+  "wall_s": 333.733,
+  "code": "TITAN-8842-ZP",
+  "code_ok": true,
+  "content": "TITAN-8842-ZP",
+  "usage": {
+    "completion_tokens": 11,
+    "prompt_tokens": 999924,
+    "total_tokens": 999935,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  },
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 999924,
+    "prompt_ms": 332985.323,
+    "prompt_per_token_ms": 0.3330106318080174,
+    "prompt_per_second": 3002.907128131891,
+    "predicted_n": 11,
+    "predicted_ms": 312.75,
+    "predicted_per_token_ms": 31.275,
+    "predicted_per_second": 31.974420463629095
+  }
+}

@@ -32,13 +32,37 @@ def make_text(words: int, code: str) -> str:
 
 
 def count(base: str, model: str, text: str) -> int:
-    r = requests.post(
-        f"{base}/v1/messages/count_tokens",
-        json={"model": model, "messages": [{"role": "user", "content": text}]},
-        timeout=300,
-    )
-    r.raise_for_status()
-    return int(r.json()["input_tokens"])
+    # Strata / Anthropic-compatible endpoint.
+    try:
+        r = requests.post(
+            f"{base}/v1/messages/count_tokens",
+            json={"model": model, "messages": [{"role": "user", "content": text}]},
+            timeout=300,
+        )
+        if r.ok:
+            return int(r.json()["input_tokens"])
+    except requests.RequestException:
+        pass
+    # llama.cpp and other OpenAI-compatible servers.
+    for payload in (
+        {"content": text, "add_special_tokens": False},
+        {"prompt": text, "add_special_tokens": False, "model": model},
+        {"prompt": text, "add_special_tokens": False},
+    ):
+        try:
+            r = requests.post(f"{base}/tokenize", json=payload, timeout=300)
+            if not r.ok:
+                continue
+            d = r.json()
+            for key in ("count", "n_tokens"):
+                if isinstance(d.get(key), int):
+                    return d[key]
+            for key in ("tokens", "input_ids"):
+                if isinstance(d.get(key), list):
+                    return len(d[key])
+        except requests.RequestException:
+            continue
+    raise RuntimeError("no tokenizer endpoint available")
 
 
 def main() -> None:

@@ -12,6 +12,7 @@ Single-user serving recipe for **`Qwen/Qwen4-35B-A3B`** on one **NVIDIA RTX
 - **Verified:** **505,452-token needle exact**; **GSM8K 100: 98/100**; vision (`42` → `42`), parallel tools, reasoning off/low/high.
 - **Single-stream:** **452–478 tok/s decode**, **0.43 s TTFT @ 2K**, **8.24 s @ 64K**.
 - **Official 1M validated:** **999,923-token needle exact** with the official 0.2.26 engine (Q4_K_XL 431 s, IQ4_XS 422 s; prefill ~2.3k tok/s, TTFT ~7 min); custom 512K remains the faster daily driver.
+- **IQ3_XXS GSQ-RCO + llama.cpp:** 1M exact with **24.6 GB VRAM**, cold prefill **3,003 tok/s**, TTFT 333.7 s, GSM8K 98/100; text-only and slower decode.
 
 **Español:** [README.es.md](README.es.md)
 
@@ -116,6 +117,29 @@ decodes. Full data:
 [es](docs/OFFICIAL-0.2.26.es.md) ·
 [OFFICIAL-LONG.en.md](docs/OFFICIAL-LONG.en.md) /
 [es](docs/OFFICIAL-LONG.es.md).
+
+### IQ3_XXS GSQ-RCO + llama.cpp: 1M at 24.6 GB
+
+We also tested ISTA-DASLab's **IQ3_XXS GSQ-RCO** with llama.cpp **b13026**
+(Qwen4 support), the Q8_0 ngram table, KV **q4_0 on GPU**, 1M context:
+
+| Test | IQ3_XXS + llama.cpp |
+|---|---:|
+| 2K / 8K / 32K / 64K decode | 184.6 / 179.0 / 161.8 / **141.0 tok/s** |
+| 64K TTFT | 11.60 s |
+| 505K cold needle | 505,372 tok, 126.5 s, **4,013.8 tok/s** prefill |
+| 1M cold needle | **999,924 tok, 333.7 s, 3,002.9 tok/s** prefill |
+| 1M decode (11-token sample) | **32.0 tok/s** |
+| VRAM at 1M | **24,567 MiB** |
+| GSM8K 100 | **98/100** |
+
+This is the **fastest 1M prefill** we measured and it leaves ~8 GB VRAM, but
+decode is much slower than Strata (141 tok/s at 64K, 32 tok/s on the 1M
+needle), it is text-only, and it is not compatible with Strata. KV in RAM is
+unusable (1.7 tok/s). KV q8_0 at 1M also fits (30.97 GB) but is not better
+(335.8 s / 31.8 tok/s vs 333.7 s / 32.0); use q4_0. Full data:
+[docs/LLAMA-CPP-IQ3_XXS.en.md](docs/LLAMA-CPP-IQ3_XXS.en.md) /
+[es](docs/LLAMA-CPP-IQ3_XXS.es.md).
 
 ### SGLang is still the concurrency king
 
@@ -247,6 +271,9 @@ in this README are under `results/512k/`, `results/256k/`,
 
 ---
 
+# IQ3_XXS + llama.cpp 1M:
+LLAMA_ROOT=/home/server/models/llama.cpp-b13026 ./scripts/llama_iq3xxs_server.sh 1m
+
 ## Repository layout
 
 ```text
@@ -277,6 +304,10 @@ in this README are under `results/512k/`, `results/256k/`,
 | `results/official/compare-official-256k/` | official 0.2.26, four profiles |
 | `results/official/verify-256k/` | 3× GSM8K for IQ4/Q4 without Loop |
 | `results/official-long/` | official 512K/1M: bench, GSM8K, 505K/1M needle |
+| `results/llama-iq3xxs-256k/` | IQ3_XXS + llama.cpp, 256K KV q8_0 GPU |
+| `results/llama-iq3xxs-1m-q4kv/` | IQ3_XXS + llama.cpp, 1M KV q4_0 GPU, needles |
+| `results/llama-iq3xxs-1m-q8kv/` | IQ3_XXS + llama.cpp, 1M KV q8_0 GPU |
+| `results/llama-iq3xxs-1m-kvram/` | KV-in-RAM experiment, 1.7 tok/s |
 | `results/sglang/` | historical SGLang DFlash2/MTP/tuning receipts |
 
 `results/README.md` has the complete file map.

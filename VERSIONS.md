@@ -11,6 +11,8 @@
   `-DSTRATA_VISION_CUDA=ON`, sm_120.
 - **Official comparison:** Strata 0.2.26, `strata-q4-lite` 0.1.74, CUDA 13.0,
   sm_120 (kept in `/home/server/models/strata-official-0.2.26`).
+- **llama.cpp IQ3_XXS test:** llama.cpp **b13026** (`4f96610ea`, after the
+  Qwen4 merge), CUDA 13.5 runtime, model IQ3_XXS + ngram Q8_0, 1M KV q4_0.
 - **Python:** 3.12; the server was run with
   `/home/server/Escritorio/AI/sglang-main/.venv/bin/python`.
 

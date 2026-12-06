@@ -82,6 +82,7 @@ de 32 GB</strong> (<code>sm_120</code>): <strong>512K de contexto</strong>, <str
 <li><strong>Verificado:</strong> needle exacto a <strong>505.452 tokens</strong>; <strong>GSM8K 100: 98/100</strong>; visión (<code>42</code> → <code>42</code>), tools en paralelo y reasoning off/low/high.</li>
 <li><strong>Single-stream:</strong> <strong>452–478 tok/s de decode</strong>, <strong>0,43 s TTFT a 2K</strong>, <strong>8,24 s a 64K</strong>.</li>
 <li><strong>1M oficial validado:</strong> needle exacto a <strong>999.923 tokens</strong> con el motor oficial 0.2.26 (Q4_K_XL 431 s, IQ4_XS 422 s; prefill ~2,3k tok/s, TTFT ~7 min); el custom 512K sigue siendo el diario más rápido.</li>
+<li><strong>IQ3_XXS GSQ-RCO + llama.cpp:</strong> 1M exacto con <strong>24,6 GB VRAM</strong>, prefill cold <strong>3.003 tok/s</strong>, TTFT 333,7 s, GSM8K 98/100; solo texto y decode más lento.</li>
 </ul>
 <p><strong>English:</strong> <a href="README.html">README.md</a></p>
 <hr>
@@ -315,6 +316,54 @@ de 256 tokens. Datos completos:
 <a href="docs/OFFICIAL-0.2.26.en.html">en</a> ·
 <a href="docs/OFFICIAL-LONG.es.html">OFFICIAL-LONG.es.md</a> /
 <a href="docs/OFFICIAL-LONG.en.html">en</a>.</p>
+<h3 id="iq3_xxs-gsq-rco-llamacpp-1m-con-246-gb">IQ3_XXS GSQ-RCO + llama.cpp: 1M con 24,6 GB</h3>
+<p>También probamos el <strong>IQ3_XXS GSQ-RCO</strong> de ISTA-DASLab con llama.cpp
+<strong>b13026</strong> (soporte Qwen4), tabla ngram Q8_0, KV <strong>q4_0 en GPU</strong> y 1M:</p>
+<table>
+<thead>
+<tr>
+<th>Prueba</th>
+<th style="text-align: right;">IQ3_XXS + llama.cpp</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Decode 2K / 8K / 32K / 64K</td>
+<td style="text-align: right;">184,6 / 179,0 / 161,8 / <strong>141,0 tok/s</strong></td>
+</tr>
+<tr>
+<td>TTFT 64K</td>
+<td style="text-align: right;">11,60 s</td>
+</tr>
+<tr>
+<td>Needle 505K cold</td>
+<td style="text-align: right;">505.372 tok, 126,5 s, <strong>4.013,8 tok/s</strong> prefill</td>
+</tr>
+<tr>
+<td>Needle 1M cold</td>
+<td style="text-align: right;"><strong>999.924 tok, 333,7 s, 3.002,9 tok/s</strong> prefill</td>
+</tr>
+<tr>
+<td>Decode 1M (muestra 11 tok)</td>
+<td style="text-align: right;"><strong>32,0 tok/s</strong></td>
+</tr>
+<tr>
+<td>VRAM a 1M</td>
+<td style="text-align: right;"><strong>24.567 MiB</strong></td>
+</tr>
+<tr>
+<td>GSM8K 100</td>
+<td style="text-align: right;"><strong>98/100</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Es el <strong>prefill 1M más rápido</strong> que medimos y deja ~8 GB de VRAM, pero el
+decode es mucho más lento que Strata (141 tok/s a 64K, 32 tok/s en el needle
+1M), es solo texto y no es compatible con Strata. KV en RAM es inusable
+(1,7 tok/s). KV q8_0 a 1M también entra (30,97 GB) pero no mejora (335,8 s /
+31,8 tok/s vs 333,7 s / 32,0); usa q4_0. Datos completos:
+<a href="docs/LLAMA-CPP-IQ3_XXS.es.html">docs/LLAMA-CPP-IQ3_XXS.es.md</a> /
+<a href="docs/LLAMA-CPP-IQ3_XXS.en.html">en</a>.</p>
 <h3 id="sglang-sigue-siendo-el-rey-de-la-concurrencia">SGLang sigue siendo el rey de la concurrencia</h3>
 <p>SGLang DFlash2 mantiene 447–460 tok/s con 4 peticiones reales a 31K–52K de
 contexto. El single-stream de Strata es mucho más rápido y su contexto es mucho
@@ -557,6 +606,22 @@ usar el modelo. Añade <code>"api_key"</code> a un config o <code>--api-key</cod
 <tr>
 <td><code>results/official-long/</code></td>
 <td>oficial 512K/1M: bench, GSM8K, needle 505K/1M</td>
+</tr>
+<tr>
+<td><code>results/llama-iq3xxs-256k/</code></td>
+<td>IQ3_XXS + llama.cpp, 256K KV q8_0 GPU</td>
+</tr>
+<tr>
+<td><code>results/llama-iq3xxs-1m-q4kv/</code></td>
+<td>IQ3_XXS + llama.cpp, 1M KV q4_0 GPU, needles</td>
+</tr>
+<tr>
+<td><code>results/llama-iq3xxs-1m-q8kv/</code></td>
+<td>IQ3_XXS + llama.cpp, 1M KV q8_0 GPU</td>
+</tr>
+<tr>
+<td><code>results/llama-iq3xxs-1m-kvram/</code></td>
+<td>experimento KV en RAM, 1,7 tok/s</td>
 </tr>
 <tr>
 <td><code>results/sglang/</code></td>

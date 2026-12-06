@@ -211,6 +211,35 @@ after measuring; these files are historical.</p>
 </tr>
 </tbody>
 </table>
+<h2 id="iq3_xxs-gsq-rco-llamacpp">IQ3_XXS GSQ-RCO + llama.cpp</h2>
+<table>
+<thead>
+<tr>
+<th>Folder</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>llama-iq3xxs-256k/</code></td>
+<td>256K, KV q8_0 GPU, bench 2K–64K</td>
+</tr>
+<tr>
+<td><code>llama-iq3xxs-1m-q4kv/</code></td>
+<td>1M, KV q4_0 GPU, bench 2K–64K, GSM8K, 505K/1M needles</td>
+</tr>
+<tr>
+<td><code>llama-iq3xxs-1m-q8kv/</code></td>
+<td>1M, KV q8_0 GPU, 2K/64K and 1M needle</td>
+</tr>
+<tr>
+<td><code>llama-iq3xxs-1m-kvram/</code></td>
+<td>1M with KV in RAM: 1.7 tok/s, discarded</td>
+</tr>
+</tbody>
+</table>
+<p>The 1M q4kv folder has <code>longctx-1m-cached.json</code> (505K prefix cached) and
+<code>longctx-1m-cold.json</code> (cold, 333.7 s).</p>
 <p>See <a href="../docs/OFFICIAL-0.2.26.en.html"><code>../docs/OFFICIAL-0.2.26.en.md</code></a> /
 <a href="../docs/OFFICIAL-0.2.26.es.html">es</a>.</p>
 <h2 id="new-runs-ejecuciones-nuevas">New runs / ejecuciones nuevas</h2>

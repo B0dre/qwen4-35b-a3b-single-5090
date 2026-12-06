@@ -82,6 +82,7 @@ hr { border: 0; border-top: 1px solid #21262d; margin: 2em 0; }
 <li><strong>Verified:</strong> <strong>505,452-token needle exact</strong>; <strong>GSM8K 100: 98/100</strong>; vision (<code>42</code> → <code>42</code>), parallel tools, reasoning off/low/high.</li>
 <li><strong>Single-stream:</strong> <strong>452–478 tok/s decode</strong>, <strong>0.43 s TTFT @ 2K</strong>, <strong>8.24 s @ 64K</strong>.</li>
 <li><strong>Official 1M validated:</strong> <strong>999,923-token needle exact</strong> with the official 0.2.26 engine (Q4_K_XL 431 s, IQ4_XS 422 s; prefill ~2.3k tok/s, TTFT ~7 min); custom 512K remains the faster daily driver.</li>
+<li><strong>IQ3_XXS GSQ-RCO + llama.cpp:</strong> 1M exact with <strong>24.6 GB VRAM</strong>, cold prefill <strong>3,003 tok/s</strong>, TTFT 333.7 s, GSM8K 98/100; text-only and slower decode.</li>
 </ul>
 <p><strong>Español:</strong> <a href="README.es.html">README.es.md</a></p>
 <hr>
@@ -313,6 +314,54 @@ decodes. Full data:
 <a href="docs/OFFICIAL-0.2.26.es.html">es</a> ·
 <a href="docs/OFFICIAL-LONG.en.html">OFFICIAL-LONG.en.md</a> /
 <a href="docs/OFFICIAL-LONG.es.html">es</a>.</p>
+<h3 id="iq3_xxs-gsq-rco-llamacpp-1m-at-246-gb">IQ3_XXS GSQ-RCO + llama.cpp: 1M at 24.6 GB</h3>
+<p>We also tested ISTA-DASLab's <strong>IQ3_XXS GSQ-RCO</strong> with llama.cpp <strong>b13026</strong>
+(Qwen4 support), the Q8_0 ngram table, KV <strong>q4_0 on GPU</strong>, 1M context:</p>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th style="text-align: right;">IQ3_XXS + llama.cpp</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2K / 8K / 32K / 64K decode</td>
+<td style="text-align: right;">184.6 / 179.0 / 161.8 / <strong>141.0 tok/s</strong></td>
+</tr>
+<tr>
+<td>64K TTFT</td>
+<td style="text-align: right;">11.60 s</td>
+</tr>
+<tr>
+<td>505K cold needle</td>
+<td style="text-align: right;">505,372 tok, 126.5 s, <strong>4,013.8 tok/s</strong> prefill</td>
+</tr>
+<tr>
+<td>1M cold needle</td>
+<td style="text-align: right;"><strong>999,924 tok, 333.7 s, 3,002.9 tok/s</strong> prefill</td>
+</tr>
+<tr>
+<td>1M decode (11-token sample)</td>
+<td style="text-align: right;"><strong>32.0 tok/s</strong></td>
+</tr>
+<tr>
+<td>VRAM at 1M</td>
+<td style="text-align: right;"><strong>24,567 MiB</strong></td>
+</tr>
+<tr>
+<td>GSM8K 100</td>
+<td style="text-align: right;"><strong>98/100</strong></td>
+</tr>
+</tbody>
+</table>
+<p>This is the <strong>fastest 1M prefill</strong> we measured and it leaves ~8 GB VRAM, but
+decode is much slower than Strata (141 tok/s at 64K, 32 tok/s on the 1M
+needle), it is text-only, and it is not compatible with Strata. KV in RAM is
+unusable (1.7 tok/s). KV q8_0 at 1M also fits (30.97 GB) but is not better
+(335.8 s / 31.8 tok/s vs 333.7 s / 32.0); use q4_0. Full data:
+<a href="docs/LLAMA-CPP-IQ3_XXS.en.html">docs/LLAMA-CPP-IQ3_XXS.en.md</a> /
+<a href="docs/LLAMA-CPP-IQ3_XXS.es.html">es</a>.</p>
 <h3 id="sglang-is-still-the-concurrency-king">SGLang is still the concurrency king</h3>
 <p>SGLang DFlash2 stays at 447–460 tok/s with 4 real concurrent requests at
 31K–52K context. Strata's single stream is much faster and its context is much
@@ -507,6 +556,8 @@ in this README are under <code>results/512k/</code>, <code>results/256k/</code>,
 model. Add <code>"api_key"</code> to a config or <code>--api-key</code> before exposing it.</p>
 </blockquote>
 <hr>
+<h1 id="iq3_xxs-llamacpp-1m">IQ3_XXS + llama.cpp 1M:</h1>
+<p>LLAMA_ROOT=/home/server/models/llama.cpp-b13026 ./scripts/llama_iq3xxs_server.sh 1m</p>
 <h2 id="repository-layout">Repository layout</h2>
 <pre><code class="language-text">.
 ├── README.md / README.es.md      # English / Spanish
@@ -556,6 +607,22 @@ model. Add <code>"api_key"</code> to a config or <code>--api-key</code> before e
 <tr>
 <td><code>results/official-long/</code></td>
 <td>official 512K/1M: bench, GSM8K, 505K/1M needle</td>
+</tr>
+<tr>
+<td><code>results/llama-iq3xxs-256k/</code></td>
+<td>IQ3_XXS + llama.cpp, 256K KV q8_0 GPU</td>
+</tr>
+<tr>
+<td><code>results/llama-iq3xxs-1m-q4kv/</code></td>
+<td>IQ3_XXS + llama.cpp, 1M KV q4_0 GPU, needles</td>
+</tr>
+<tr>
+<td><code>results/llama-iq3xxs-1m-q8kv/</code></td>
+<td>IQ3_XXS + llama.cpp, 1M KV q8_0 GPU</td>
+</tr>
+<tr>
+<td><code>results/llama-iq3xxs-1m-kvram/</code></td>
+<td>KV-in-RAM experiment, 1.7 tok/s</td>
 </tr>
 <tr>
 <td><code>results/sglang/</code></td>

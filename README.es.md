@@ -12,6 +12,7 @@ de 32 GB** (`sm_120`): **512K de contexto**, **visión GPU**, **tool calling**,
 - **Verificado:** needle exacto a **505.452 tokens**; **GSM8K 100: 98/100**; visión (`42` → `42`), tools en paralelo y reasoning off/low/high.
 - **Single-stream:** **452–478 tok/s de decode**, **0,43 s TTFT a 2K**, **8,24 s a 64K**.
 - **1M oficial validado:** needle exacto a **999.923 tokens** con el motor oficial 0.2.26 (Q4_K_XL 431 s, IQ4_XS 422 s; prefill ~2,3k tok/s, TTFT ~7 min); el custom 512K sigue siendo el diario más rápido.
+- **IQ3_XXS GSQ-RCO + llama.cpp:** 1M exacto con **24,6 GB VRAM**, prefill cold **3.003 tok/s**, TTFT 333,7 s, GSM8K 98/100; solo texto y decode más lento.
 
 **English:** [README.md](README.md)
 
@@ -118,6 +119,29 @@ de 256 tokens. Datos completos:
 [en](docs/OFFICIAL-0.2.26.en.md) ·
 [OFFICIAL-LONG.es.md](docs/OFFICIAL-LONG.es.md) /
 [en](docs/OFFICIAL-LONG.en.md).
+
+### IQ3_XXS GSQ-RCO + llama.cpp: 1M con 24,6 GB
+
+También probamos el **IQ3_XXS GSQ-RCO** de ISTA-DASLab con llama.cpp
+**b13026** (soporte Qwen4), tabla ngram Q8_0, KV **q4_0 en GPU** y 1M:
+
+| Prueba | IQ3_XXS + llama.cpp |
+|---|---:|
+| Decode 2K / 8K / 32K / 64K | 184,6 / 179,0 / 161,8 / **141,0 tok/s** |
+| TTFT 64K | 11,60 s |
+| Needle 505K cold | 505.372 tok, 126,5 s, **4.013,8 tok/s** prefill |
+| Needle 1M cold | **999.924 tok, 333,7 s, 3.002,9 tok/s** prefill |
+| Decode 1M (muestra 11 tok) | **32,0 tok/s** |
+| VRAM a 1M | **24.567 MiB** |
+| GSM8K 100 | **98/100** |
+
+Es el **prefill 1M más rápido** que medimos y deja ~8 GB de VRAM, pero el
+decode es mucho más lento que Strata (141 tok/s a 64K, 32 tok/s en el needle
+1M), es solo texto y no es compatible con Strata. KV en RAM es inusable
+(1,7 tok/s). KV q8_0 a 1M también entra (30,97 GB) pero no mejora (335,8 s /
+31,8 tok/s vs 333,7 s / 32,0); usa q4_0. Datos completos:
+[docs/LLAMA-CPP-IQ3_XXS.es.md](docs/LLAMA-CPP-IQ3_XXS.es.md) /
+[en](docs/LLAMA-CPP-IQ3_XXS.en.md).
 
 ### SGLang sigue siendo el rey de la concurrencia
 
@@ -278,6 +302,10 @@ de este README están en `results/512k/`, `results/256k/`,
 | `results/official/compare-official-256k/` | oficial 0.2.26, cuatro perfiles |
 | `results/official/verify-256k/` | 3× GSM8K de IQ4/Q4 sin Loop |
 | `results/official-long/` | oficial 512K/1M: bench, GSM8K, needle 505K/1M |
+| `results/llama-iq3xxs-256k/` | IQ3_XXS + llama.cpp, 256K KV q8_0 GPU |
+| `results/llama-iq3xxs-1m-q4kv/` | IQ3_XXS + llama.cpp, 1M KV q4_0 GPU, needles |
+| `results/llama-iq3xxs-1m-q8kv/` | IQ3_XXS + llama.cpp, 1M KV q8_0 GPU |
+| `results/llama-iq3xxs-1m-kvram/` | experimento KV en RAM, 1,7 tok/s |
 | `results/sglang/` | recibos históricos de SGLang DFlash2/MTP/tuning |
 
 `results/README.md` tiene el mapa completo de ficheros.

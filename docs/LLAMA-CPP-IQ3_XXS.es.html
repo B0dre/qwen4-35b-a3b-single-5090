@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>llama.cpp + IQ3_XXS GSQ-RCO a 1M</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: #0d1117; color: #c9d1d9;
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+a { color: #58a6ff; text-decoration: none; }
+a:hover { text-decoration: underline; }
+.site-header {
+  position: sticky; top: 0; z-index: 10; backdrop-filter: blur(12px);
+  background: rgba(13,17,23,.88); border-bottom: 1px solid #21262d;
+}
+.site-header .wrap {
+  max-width: 1120px; margin: 0 auto; padding: 13px 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.brand { color: #f0f6fc; font-weight: 700; letter-spacing: .01em; }
+.brand span { color: #2dd4bf; font-weight: 500; }
+nav { display: flex; gap: 16px; font-size: 14px; }
+nav a[aria-current="page"] { color: #f0f6fc; font-weight: 600; }
+main {
+  max-width: 1120px; margin: 0 auto; padding: 34px 24px 80px;
+}
+h1, h2, h3, h4 { color: #f0f6fc; line-height: 1.25; margin-top: 1.6em; }
+h1 { font-size: 2.15rem; border-bottom: 1px solid #21262d; padding-bottom: .35em; }
+h2 { font-size: 1.55rem; border-bottom: 1px solid #21262d; padding-bottom: .25em; }
+h3 { font-size: 1.22rem; }
+p, li { color: #c9d1d9; }
+strong { color: #f0f6fc; }
+blockquote {
+  margin: 1.2em 0; padding: .8em 1.1em; border-left: 4px solid #2dd4bf;
+  background: #0f1830; color: #b7c7e0; border-radius: 0 8px 8px 0;
+}
+code {
+  background: #161b22; border: 1px solid #21262d; border-radius: 6px;
+  padding: .12em .35em; font: .88em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #e6edf3;
+}
+pre {
+  background: #0b1220; border: 1px solid #21262d; border-radius: 10px;
+  padding: 16px 18px; overflow: auto; line-height: 1.5;
+}
+pre code { background: none; border: 0; padding: 0; font-size: .88em; }
+table { width: 100%; border-collapse: collapse; margin: 1.1em 0; display: block; overflow-x: auto; }
+th, td { border: 1px solid #30363d; padding: 8px 11px; text-align: left; vertical-align: top; }
+th { background: #161b22; color: #f0f6fc; }
+tr:nth-child(even) td { background: #0f141c; }
+img { max-width: 100%; height: auto; border-radius: 12px; border: 1px solid #21262d; }
+hr { border: 0; border-top: 1px solid #21262d; margin: 2em 0; }
+.footer { max-width: 1120px; margin: 0 auto; padding: 0 24px 40px; color: #8b949e; font-size: 13px; }
+.footer a { color: #8b949e; }
+@media (max-width: 700px) {
+  .site-header .wrap { align-items: flex-start; flex-direction: column; }
+  main { padding: 24px 16px 60px; }
+  h1 { font-size: 1.7rem; }
+}
+</style>
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <div class="brand">Qwen4-35B-A3B <span>Single-5090</span></div>
+  <nav><a href="../index.html">← Index</a></nav>
+</div></header>
+<main>
+<h1 id="llamacpp-iq3_xxs-gsq-rco-a-1m">llama.cpp + IQ3_XXS GSQ-RCO a 1M</h1>
+<p>Prueba de <strong><code>ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF</code> IQ3_XXS</strong> con
+<strong>llama.cpp b13026</strong> (build posterior al merge Qwen4, <code>4f96610ea</code>), solo texto.
+RTX 5090 32 GB, <strong>2026-12-06</strong>.</p>
+<h2 id="montaje">Montaje</h2>
+<ul>
+<li>Modelo: <code>Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf</code>, 15.537.914.144 B
+  (<code>187f5736…</code>).</li>
+<li>Tabla n-gram: <code>ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf</code>, 21.760.487.616 B
+  (<code>537fac73…</code>), enlazada como <code>...-00002-of-00002.gguf</code>.</li>
+<li>llama.cpp b13026, runtime CUDA 13.5, <code>-ngl 99</code>, Flash Attention on.</li>
+<li>Contexto <strong>1.048.576</strong>, <code>--parallel 1</code>.</li>
+<li>KV: <strong>q4_0 en GPU</strong> (<code>-ctk q4_0 -ctv q4_0</code>) para 1M. KV q8_0 en GPU cabe a
+  256K; nuestro primer intento a 1M con q8_0/slots por defecto dio OOM, así que
+  1M se midió con q4_0. KV en RAM (<code>-nkvo</code>) funciona pero es inusable (abajo).</li>
+<li>Solo texto: sin mmproj/visión.</li>
+</ul>
+<p>El 1M usa <strong>24.567 MiB de VRAM</strong> y deja ~8 GB libres; el 256K usa 18.719 MiB.</p>
+<h2 id="velocidad">Velocidad</h2>
+<table>
+<thead>
+<tr>
+<th>Contexto / KV</th>
+<th style="text-align: right;">TTFT 2K / decode</th>
+<th style="text-align: right;">8K</th>
+<th style="text-align: right;">32K</th>
+<th style="text-align: right;">64K</th>
+<th style="text-align: right;">VRAM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>256K, KV q8_0 GPU</td>
+<td style="text-align: right;">0,394 s / <strong>188,0</strong></td>
+<td style="text-align: right;">1,117 / <strong>183,4</strong></td>
+<td style="text-align: right;">4,187 / <strong>163,6</strong></td>
+<td style="text-align: right;">8,452 / <strong>144,1</strong></td>
+<td style="text-align: right;">18.719 MiB</td>
+</tr>
+<tr>
+<td><strong>1M, KV q4_0 GPU</strong></td>
+<td style="text-align: right;">0,500 / <strong>184,6</strong></td>
+<td style="text-align: right;">1,509 / <strong>179,0</strong></td>
+<td style="text-align: right;">5,698 / <strong>161,8</strong></td>
+<td style="text-align: right;">11,603 / <strong>141,0</strong></td>
+<td style="text-align: right;"><strong>24.567 MiB</strong></td>
+</tr>
+<tr>
+<td>1M, KV q8_0 GPU</td>
+<td style="text-align: right;">0,504 / <strong>186,2</strong></td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">11,743 / <strong>142,7</strong></td>
+<td style="text-align: right;">30.967 MiB</td>
+</tr>
+</tbody>
+</table>
+<p>Decode en tok/s; bench de 3 prompts, 256 tokens, <code>reasoning_effort=off</code>.</p>
+<h3 id="contexto-largo">Contexto largo</h3>
+<table>
+<thead>
+<tr>
+<th>Prueba</th>
+<th style="text-align: right;">Prompt</th>
+<th style="text-align: right;">TTFT</th>
+<th style="text-align: right;">Prefill</th>
+<th style="text-align: right;">Decode (respuesta de 11 tok)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>505K, cold</td>
+<td style="text-align: right;">505.372 tok</td>
+<td style="text-align: right;">126,5 s</td>
+<td style="text-align: right;"><strong>4.013,8 tok/s</strong></td>
+<td style="text-align: right;">52,8 tok/s</td>
+</tr>
+<tr>
+<td>1M, cold</td>
+<td style="text-align: right;">999.924 tok</td>
+<td style="text-align: right;"><strong>333,7 s</strong> (5m34s)</td>
+<td style="text-align: right;"><strong>3.002,9 tok/s</strong></td>
+<td style="text-align: right;"><strong>32,0 tok/s</strong></td>
+</tr>
+<tr>
+<td>1M, 505K de prefijo cacheados</td>
+<td style="text-align: right;">999.924 tok</td>
+<td style="text-align: right;">208,6 s</td>
+<td style="text-align: right;">2.380,5 tok/s en 494.807 nuevos</td>
+<td style="text-align: right;">31,7 tok/s</td>
+</tr>
+<tr>
+<td>1M, cold, KV q8_0</td>
+<td style="text-align: right;">999.924 tok</td>
+<td style="text-align: right;">335,8 s</td>
+<td style="text-align: right;">2.987,6 tok/s</td>
+<td style="text-align: right;">31,8 tok/s</td>
+</tr>
+</tbody>
+</table>
+<p><strong>KV q8_0 a 1M</strong> entra con <code>--parallel 1</code> (30.967 MiB) pero no mejora: 335,8 s
+y 31,8 tok/s frente a 333,7 s / 32,0 de q4_0, por 6,4 GB más de VRAM. Usa q4_0
+para 1M.</p>
+<p>El needle de 1M fue exacto (<code>TITAN-8842-ZP</code>). El decode de 11 tokens es una
+muestra corta; el decode sostenido de 64K con 256 tokens es <strong>141,0 tok/s</strong>.</p>
+<h3 id="kv-en-ram-no-es-viable">KV en RAM no es viable</h3>
+<p>Con KV q8_0 en RAM (<code>-nkvo</code>) el contexto 1M es exacto pero el decode cae a
+<strong>1,7 tok/s</strong> y el prefill a ~700 tok/s. No uses esa ruta; para 1M usa KV q4_0
+en VRAM.</p>
+<h2 id="calidad">Calidad</h2>
+<p>GSM8K 100, mismo protocolo, seed 42, greedy, reasoning high:</p>
+<table>
+<thead>
+<tr>
+<th>Modelo</th>
+<th style="text-align: right;">GSM8K</th>
+<th>Fallos</th>
+<th style="text-align: right;">Wall</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IQ3_XXS + llama.cpp</td>
+<td style="text-align: right;"><strong>98/100</strong></td>
+<td>#42, #47</td>
+<td style="text-align: right;">146,7 s</td>
+</tr>
+<tr>
+<td>Strata IQ4_XS 1M</td>
+<td style="text-align: right;">98/100</td>
+<td>#42, #47</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>Strata Q4_K_XL 1M</td>
+<td style="text-align: right;"><strong>99/100</strong></td>
+<td>#42</td>
+<td style="text-align: right;">—</td>
+</tr>
+</tbody>
+</table>
+<p>La model card reporta 99,6% del modelo base en AIME25/GPQA-D/LCB v6; en nuestro
+GSM8K empata con IQ4_XS a 98/100. El recibo de las 100 preguntas está en
+<code>results/llama-iq3xxs-1m-q4kv/gsm8k-100.json</code>.</p>
+<h2 id="comparativa">Comparativa</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">llama.cpp IQ3_XXS 1M</th>
+<th style="text-align: right;">Strata Q4 1M</th>
+<th style="text-align: right;">Strata IQ4 1M</th>
+<th style="text-align: right;">Custom IQ4 512K</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Prefill 1M</td>
+<td style="text-align: right;"><strong>3.003 tok/s</strong></td>
+<td style="text-align: right;">2.324</td>
+<td style="text-align: right;">2.375</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>TTFT 1M</td>
+<td style="text-align: right;"><strong>333,7 s</strong></td>
+<td style="text-align: right;">430,2 s</td>
+<td style="text-align: right;">421,0 s</td>
+<td style="text-align: right;">75,7 s @505K</td>
+</tr>
+<tr>
+<td>Decode 64K</td>
+<td style="text-align: right;">141,0</td>
+<td style="text-align: right;">336,8</td>
+<td style="text-align: right;">319,0</td>
+<td style="text-align: right;">442,3</td>
+</tr>
+<tr>
+<td>Decode 1M (11 tok)</td>
+<td style="text-align: right;">32,0</td>
+<td style="text-align: right;">161,1</td>
+<td style="text-align: right;">174,9</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>GSM8K</td>
+<td style="text-align: right;">98/100</td>
+<td style="text-align: right;"><strong>99/100</strong></td>
+<td style="text-align: right;">98/100</td>
+<td style="text-align: right;">98/100</td>
+</tr>
+<tr>
+<td>VRAM 1M</td>
+<td style="text-align: right;"><strong>24.567 MiB</strong></td>
+<td style="text-align: right;">31.932</td>
+<td style="text-align: right;">24.317</td>
+<td style="text-align: right;">29.474 @512K</td>
+</tr>
+<tr>
+<td>Visión</td>
+<td style="text-align: right;">no</td>
+<td style="text-align: right;">sí</td>
+<td style="text-align: right;">sí</td>
+<td style="text-align: right;">sí</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Lectura:</strong> IQ3_XXS + llama.cpp es el <strong>prefill 1M más rápido</strong> que medimos
+(3,0k tok/s cold, 5m34s TTFT) y deja 8 GB de VRAM, pero su <strong>decode es mucho
+más lento</strong> (32 tok/s en el needle de 1M, 141 tok/s a 64K) y es solo texto.
+El Strata oficial 1M decodifica ~5× más rápido en el needle pero tarda 7 min en
+prefill; el custom IQ4 512K es el rey de velocidad si 512K es suficiente.</p>
+<h2 id="reproducir">Reproducir</h2>
+<pre><code class="language-bash">cd /home/server/models/qwen4-35b-a3b-single-5090
+LLAMA_ROOT=/home/server/models/llama.cpp-b13026 \
+  ./scripts/llama_iq3xxs_server.sh 1m
+</code></pre>
+<p>El motor está fijado a llama.cpp <strong>b13026</strong>; builds anteriores fallan con
+<code>unknown pre-tokenizer type: 'qwen4'</code>.</p>
+</main>
+<footer class="footer">
+  Rendered from <code>docs/LLAMA-CPP-IQ3_XXS.es.md</code> ·
+  <a href="../index.html">index</a> · local preview
+</footer>
+</body>
+</html>

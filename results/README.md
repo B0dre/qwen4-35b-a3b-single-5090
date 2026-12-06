@@ -57,6 +57,18 @@ after measuring; these files are historical.
 | `official-long/official-q4-1m/` | 1M Q4_K_XL: bench, GSM8K, 1M needle |
 | `official-long/official-iq4-1m/` | 1M IQ4_XS: bench, GSM8K, 1M needle |
 
+## IQ3_XXS GSQ-RCO + llama.cpp
+
+| Folder | Contents |
+|---|---|
+| `llama-iq3xxs-256k/` | 256K, KV q8_0 GPU, bench 2K–64K |
+| `llama-iq3xxs-1m-q4kv/` | 1M, KV q4_0 GPU, bench 2K–64K, GSM8K, 505K/1M needles |
+| `llama-iq3xxs-1m-q8kv/` | 1M, KV q8_0 GPU, 2K/64K and 1M needle |
+| `llama-iq3xxs-1m-kvram/` | 1M with KV in RAM: 1.7 tok/s, discarded |
+
+The 1M q4kv folder has `longctx-1m-cached.json` (505K prefix cached) and
+`longctx-1m-cold.json` (cold, 333.7 s).
+
 See [`../docs/OFFICIAL-0.2.26.en.md`](../docs/OFFICIAL-0.2.26.en.md) /
 [es](../docs/OFFICIAL-0.2.26.es.md).
 
