@@ -81,6 +81,7 @@ de 32 GB</strong> (<code>sm_120</code>): <strong>512K de contexto</strong>, <str
 <li><strong>Contexto y memoria:</strong> <strong>524.288 tokens</strong> con KV int8 y <strong>YaRN ×2</strong>; 10.240/10.240 expertos en VRAM; PLE en RAM; encoder de visión GPU elástico.</li>
 <li><strong>Verificado:</strong> needle exacto a <strong>505.452 tokens</strong>; <strong>GSM8K 100: 98/100</strong>; visión (<code>42</code> → <code>42</code>), tools en paralelo y reasoning off/low/high.</li>
 <li><strong>Single-stream:</strong> <strong>452–478 tok/s de decode</strong>, <strong>0,43 s TTFT a 2K</strong>, <strong>8,24 s a 64K</strong>.</li>
+<li><strong>1M oficial validado:</strong> needle exacto a <strong>999.923 tokens</strong> con el motor oficial 0.2.26 (Q4_K_XL 431 s, IQ4_XS 422 s); el custom 512K sigue siendo el diario más rápido.</li>
 </ul>
 <p><strong>English:</strong> <a href="README.html">README.md</a></p>
 <hr>
@@ -260,10 +261,57 @@ solo como perfil opcional. Datos completos:
 el engine oficial es <strong>8–16% más lento</strong> que nuestro build custom 0.1.73 en
 single-stream. <strong>Loop</strong> (dos pasadas de razonamiento) dio <strong>98/100</strong> en ambos
 quants y tardó <strong>171–188 s</strong> frente a <strong>68–71 s</strong>: no mejora GSM8K y no
-compensa. La release oficial también reporta UD-Q4_K_XL a <strong>1M de tokens en una tarjeta
-de 32 GB</strong> con offload de expertos; nosotros no validamos esa ruta. Datos
-completos: <a href="docs/OFFICIAL-0.2.26.es.html">docs/OFFICIAL-0.2.26.es.md</a> /
-<a href="docs/OFFICIAL-0.2.26.en.html">en</a>.</p>
+compensa.</p>
+<p>También validamos <strong>512K y 1M</strong> en el motor oficial (sin YaRN; 1M nativo,
+<code>--kv-resident 20480</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Perfil oficial</th>
+<th style="text-align: right;">GSM8K</th>
+<th>Needle</th>
+<th style="text-align: right;">Decode 64K</th>
+<th style="text-align: right;">VRAM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>q4-512k</code></td>
+<td style="text-align: right;"><strong>99/100</strong></td>
+<td>505.372 tok / 145,9 s</td>
+<td style="text-align: right;">198,5*</td>
+<td style="text-align: right;">31.132 MiB</td>
+</tr>
+<tr>
+<td><code>iq4-512k</code></td>
+<td style="text-align: right;">98/100</td>
+<td>505.372 tok / 147,6 s</td>
+<td style="text-align: right;">333,1</td>
+<td style="text-align: right;">27.054 MiB</td>
+</tr>
+<tr>
+<td><code>q4-1m</code></td>
+<td style="text-align: right;"><strong>99/100</strong></td>
+<td><strong>999.923 tok / 431,0 s</strong></td>
+<td style="text-align: right;">336,8</td>
+<td style="text-align: right;"><strong>31.932 MiB</strong></td>
+</tr>
+<tr>
+<td><code>iq4-1m</code></td>
+<td style="text-align: right;">98/100</td>
+<td><strong>999.923 tok / 421,7 s</strong></td>
+<td style="text-align: right;">319,0</td>
+<td style="text-align: right;">24.317 MiB</td>
+</tr>
+</tbody>
+</table>
+<p>*Q4 512K a 64K es un outlier de presión de memoria. <strong>1M funciona exacto</strong>,
+pero Q4 está al límite de VRAM y el motor oficial tarda ~146 s para 505K frente
+a 75,7 s del custom 512K. Datos completos:
+<a href="docs/OFFICIAL-0.2.26.es.html">docs/OFFICIAL-0.2.26.es.md</a> /
+<a href="docs/OFFICIAL-0.2.26.en.html">en</a> ·
+<a href="docs/OFFICIAL-LONG.es.html">OFFICIAL-LONG.es.md</a> /
+<a href="docs/OFFICIAL-LONG.en.html">en</a>.</p>
 <h3 id="sglang-sigue-siendo-el-rey-de-la-concurrencia">SGLang sigue siendo el rey de la concurrencia</h3>
 <p>SGLang DFlash2 mantiene 447–460 tok/s con 4 peticiones reales a 31K–52K de
 contexto. El single-stream de Strata es mucho más rápido y su contexto es mucho
@@ -414,6 +462,30 @@ runtime MTP Q4_0 con el draft vocab inglés de 40.525 tokens y el perfil 40×256
 <td>IQ4_XS + Loop</td>
 <td>oficial 0.2.26</td>
 </tr>
+<tr>
+<td><code>./run.sh serve official-q4-512k</code></td>
+<td style="text-align: right;">524.288</td>
+<td>Q4_K_XL</td>
+<td>oficial, 1M nativo</td>
+</tr>
+<tr>
+<td><code>./run.sh serve official-iq4-512k</code></td>
+<td style="text-align: right;">524.288</td>
+<td>IQ4_XS</td>
+<td>oficial, 1M nativo</td>
+</tr>
+<tr>
+<td><code>./run.sh serve official-q4-1m</code></td>
+<td style="text-align: right;">1.048.576</td>
+<td>Q4_K_XL</td>
+<td>oficial, límite VRAM</td>
+</tr>
+<tr>
+<td><code>./run.sh serve official-iq4-1m</code></td>
+<td style="text-align: right;">1.048.576</td>
+<td>IQ4_XS</td>
+<td>oficial, 24,3 GB</td>
+</tr>
 </tbody>
 </table>
 <p>Los ficheros de <code>configs/</code> son plantillas con <code>@MODEL_ROOT@</code>,
@@ -423,6 +495,7 @@ runtime MTP Q4_0 con el draft vocab inglés de 40.525 tokens y el perfil 40×256
 <pre><code class="language-bash">./run.sh bench 512k        # 2K/8K/32K/64K, arranca y para el server
 ./run.sh quality 512k      # GSM8K 100 + smoke de visión/tools/reasoning
 ./run.sh longctx 512k      # needle de ~505K
+./scripts/compare-official-long.sh  # oficial 512K/1M, cuatro perfiles
 </code></pre>
 <p>Los scripts escriben recibos nuevos en <code>results/runs/</code>; los recibos congelados
 de este README están en <code>results/512k/</code>, <code>results/256k/</code>,
@@ -477,6 +550,10 @@ usar el modelo. Añade <code>"api_key"</code> a un config o <code>--api-key</cod
 <tr>
 <td><code>results/official/verify-256k/</code></td>
 <td>3× GSM8K de IQ4/Q4 sin Loop</td>
+</tr>
+<tr>
+<td><code>results/official-long/</code></td>
+<td>oficial 512K/1M: bench, GSM8K, needle 505K/1M</td>
 </tr>
 <tr>
 <td><code>results/sglang/</code></td>

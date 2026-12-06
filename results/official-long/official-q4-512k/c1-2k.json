@@ -1,0 +1,57 @@
+{
+  "summary": {
+    "requests": 3,
+    "ok": 3,
+    "total_output_tokens": 768,
+    "wall_s": 3.558,
+    "aggregate_tps": 215.87,
+    "ttft_median_s": 0.4991,
+    "ttft_p95_s": 0.5225,
+    "decode_median_tps": 370.01,
+    "decode_p95_tps": 390.69,
+    "completion_median": 256,
+    "prompt_median": 2052,
+    "label": "c1-2k",
+    "model": "qwen4-35b-a3b-ud-q4_k_xl",
+    "input_len_target": 2048,
+    "output_len_target": 256,
+    "concurrency": 1,
+    "num_prompts": 3,
+    "reasoning_effort": "off",
+    "prompt_tokens_real": null,
+    "vram_peak_mib": 27595,
+    "vram_start_mib": 27595,
+    "metrics_accept": [
+      "{\"engine\": {\"model\": \"qwen4-35b-a3b-ud-q4_k_xl\", \"max_context\": 524288, \"images\": true, \"gen\": 1, \"version\": \"0.1.74\", \"logit_bias\": 1, \"context\": 524288, \"kv\": \"int8\", \"kv_resident\": 20480, \"expert_slots\": 10240, \"experts\": 10240, \"expert_cache_mib\": 20400, \"expert_slots_primary\": 10240, \"expert_cache_primary_mib\": 20400, \"spec\": 12, \"mtp_max\": 4, \"lookup\": 3, \"vram_free_mib\": 4647, \"cvec\": 0, \"arena_mib\": 20400, \"pool_workers\": 15, \"pcie_frac\": \"0.00\", \"spec_min_p\": \"0.50\", \"conversation_cache_mib\": 5120, \"conversation_cache_slots\": 4, \"conversation_cache_min_free_mib\": 2560, \"conversation_cache_min_tokens\": 0, \"tail_role_token\": -1, \"vram_elastic\": 1, \"prefill_cap\": 1024, \"prefill_stages\": 1, \"stream_all_min\": 1024, \"prefill_pipe\": 0, \"engine\": \"0.1.74\", \"drafting\": \"mtp\", \"drafting_note\": \"Drafting: MTP (DFlash2 is for Qwen3.8-Flash-Next only)\"}, \"live\": {\"state\": \"idle\", \"queued\": 0, \"phase\": null, \"prompt_tokens\": null, \"prompt_read\": null, \"prompt_total\": null, \"generated\": null, \"max_tokens\": null, \"elapsed_s\": null, \"tok_s\": null, \"tok_s_mean\": null, \"prefill_tok_s_mean\": null, \"reused\": null, \"tok_s_window_s\": null}, \"requests\": [{\"id\": \"5f00cf8140a1\", \"projection\": null, \"time\": 1796553067.2712505, \"duration_s\": 1.2, \"finish\": \"length\", \"gen\": 1, \"prompt_tokens\": 2052, \"reused\": 0, \"output_tokens\": 256, \"first_engine_token_s\": 0.514, \"prompt_total\": 2052, \"prompt_read\": 2052, \"reasoning_recoveries\": 0, \"reasoning_repeat_coverage\": 0.0, \"engine_generated\": 256, \"prompt_ms\": 504.9, \"decode_ms\": 661.8, \"decode_tok_s\": 386.8, \"hit_rate\": null, \"pcie_share\": null, \"ram_blobs\": 0, \"file_blobs\": 0, \"file_mb\": 0, \"drafts_offered\": 194, \"drafts_accepted\": 150}, {\"id\": \"84dad909db0d\", \"projection\": null, \"time\": 1796553066.0830762, \"duration_s\": 1.2, \"finish\": \"length\", \"gen\": 1, \"prompt_tokens\": 2052, \"reused\": 0, \"output_tokens\": 256, \"first_engine_token_s\": 0.49, \"prompt_total\": 2052, \"prompt_read\": 2052, \"reasoning_recoveries\": 0, \"reasoning_repeat_coverage\": 0.0, \"engine_generated\": 256, \"prompt_ms\": 479.2, \"decode_ms\": 699.2, \"decode_tok_s\": 366.1, \"hit_rate\": null, \"pcie_share\": null, \"ram_blobs\": 0, \"file_blobs\": 0, \"file_mb\": 0, \"drafts_offered\": 175, \"drafts_accepted\": 140}, {\"id\": \"eb3544b55eb5\", \"projection\": null, \"time\": 1796553064.8904636, \"duration_s\": 1.2, \"finish\": \"length\", \"gen\": 1, \"prompt_tokens\": 2050, \"reused\": 0, \"output_tokens\": 256, \"first_engine_token_s\": 0.477, \"prompt_total\": 2050, \"prompt_read\": 2050, \"reasoning_recoveries\": 0, \"reasoning_repeat_coverage\": 0.0, \"engine_generated\": 256, \"prompt_ms\": 464.3, \"decode_ms\": 716.0, \"decode_tok_s\": 357.5, \"hit_rate\": null, \"pcie_share\": null, \"ram_blobs\": 0, \"file_blobs\": 0, \"file_mb\": 0, \"drafts_offered\": 177, \"drafts_accepted\": 141}, {\"id\": \"45b16c1f8761\", \"projection\": null, \"time\": 1796553063.535784, \"duration_s\": 1.3, \"finish\": \"length\", \"gen\": 1, \"prompt_tokens\": 2051, \"reused\": 0, \"output_tokens\": 64, \"first_engine_token_s\": 1.139, \"prompt_total\": 2051, \"prompt_read\": 2051, \"reasoning_recoveries\": 0, \"reasoning_repeat_coverage\": 0.0, \"engine_generated\": 64, \"prompt_ms\": 1127.7, \"decode_ms\": 213.3, \"decode_tok_s\": 300.0, \"hit_rate\": null, \"pcie_share\": null, \"ram_blobs\": 0, \"file_blobs\": 0, \"file_mb\": 0, \"drafts_offered\": 40, \"drafts_accepted\": 31}], \"conversation_cache\": {\"enabled\": true, \"budget_mib\": 5120, \"slots\": 4, \"parked\": 3, \"bytes\": 483954604, \"evictions\": 0, \"parks\": 3, \"restores\": 0, \"last_event\": \"parked\", \"last_tokens\": 2307, \"last_at\": 1796553068.2622828, \"refused\": {}, \"refused_total\": 0, \"last_refused\": null, \"disk_on\": false, \"disk_files\": 0, \"disk_mib\": 0.0, \"disk_cap_mib\": 0.0, \"disk_writes\": 0, \"disk_reads\": 0, \"requests\": 4, \"requests_reused\": 0, \"reused_tokens\": 0, \"prompt_tokens\": 8205, \"last_reused\": 0, \"last_prompt\": 2052}, \"requests_kept\": 4, \"totals\": {\"since\": 1796553061.5562341, \"requests\": 4, \"prompt_tokens\": 8205, \"reused\": 0, \"output_tokens\": 832, \"prompt_ms\": 2576.1, \"decode_ms\": 2290.3, \"drafts_offered\": 586, \"drafts_accepted\": 462}, \"hardware\": {\"gpu_util\": 99, \"gpu_mem_used\": 29458366464, \"gpu_mem_total\": 34190917632, \"gpu_temp\": 38, \"gpu_power\": 322.936, \"gpu_power_limit\": 575.0, \"gpu_pcie_gen\": 4, \"gpu_pcie_gen_max\": 4, \"gpu_pcie_width\": 16, \"gpu_pcie_width_max\": 16, \"gpu_pcie_rx_mb\": 13.60546875, \"gpu_pcie_tx_mb\": 15.1640625, \"gpu_pcie_bottleneck\": {\"card\": 0, \"gen\": 4, \"gen_max\": 4, \"width\": 16, \"width_max\": 16}, \"cpu\": 6.7, \"ram_used\": 35887353856, \"ram_total\": 50384084992, \"disk_read_mb\": 38.74210173051991, \"disk_write_mb\": 0.0037442835344080323, \"tok_s\": 168.0, \"tok_s_mean\": 297.5542887257212, \"prefill_tok_s_mean\": 0.0}, \"hardware_static\": {\"gpu_name\": \"NVIDIA GeForce RTX 5090\", \"gpu_vram_total_mib\": null, \"gpu_count\": 1, \"gpu_note\": null, \"cpu_name\": \"AMD Ryzen 9 5950X 16-Core Processor\", \"cores\": 16, \"threads\": 32, \"sockets\": 1, \"numa_nodes\": 1, \"psutil\": true}, \"history\": {\"gpu_util\": [5, 0, 35, 96, 100, 94, 99], \"gpu_mem_used\": [29397549056, 29397549056, 29454172160, 29458366464, 29458366464, 29458366464, 29458366464], \"gpu_temp\": [29, 29, 29, 32, 35, 34, 38], \"gpu_power\": [75.35, 64.69, 65.15, 132.8, 257.98, 307.1, 322.94], \"gpu_pcie_rx_mb\": [0.44, 0.42, 0.47, 12.5, 12.44, 15.86, 13.61], \"cpu\": [0.0, 4.7, 4.1, 5.4, 4.3, 7.6, 6.7], \"ram_used\": [35587153920, 35533635584, 35549372416, 35574808576, 35631845376, 35754799104, 35887353856], \"disk_read_mb\": [null, 26.89, 74.82, 156.48, 26.34, 37.15, 38.74], \"tok_s\": [0.0, 0.0, 0.0, 148.0, 340.42, 347.82, 168.0], \"prefill_tok_s_mean\": [0.0, 0.0, null, 0.0, 0.0, 0.0, 0.0]}, \"time\": 1796553068.5635076}"
+    ]
+  },
+  "requests": [
+    {
+      "ttft_s": 0.4884,
+      "total_s": 1.194,
+      "completion_tokens": 256,
+      "prompt_tokens": 2050,
+      "decode_tps": 361.57,
+      "e2e_tps": 214.47,
+      "chars": 1097
+    },
+    {
+      "ttft_s": 0.4991,
+      "total_s": 1.188,
+      "completion_tokens": 256,
+      "prompt_tokens": 2052,
+      "decode_tps": 370.01,
+      "e2e_tps": 215.45,
+      "chars": 1067
+    },
+    {
+      "ttft_s": 0.5225,
+      "total_s": 1.175,
+      "completion_tokens": 256,
+      "prompt_tokens": 2052,
+      "decode_tps": 390.69,
+      "e2e_tps": 217.83,
+      "chars": 1072
+    }
+  ]
+}

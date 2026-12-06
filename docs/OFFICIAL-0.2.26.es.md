@@ -67,17 +67,18 @@ próxima actualización.
 - **Calidad:** Q4_K_XL gana por **1 pregunta** (99 vs 98), consistente en 3
   pasadas. No es una mejora de 15%; es marginal.
 - **Velocidad:** Q4_K_XL gana ~5% a 2–32K, pierde ~5% a 64K y usa +4 GB.
-- **Contexto:** Q4_K_XL a 256K ya deja solo ~2,3 GB; 512K/1M con visión no
-  parece viable en 32 GB sin offload.
+- **Contexto:** después validamos 512K y 1M: ambos quants recuperan 1M exacto.
+  Q4_K_XL 1M hace 99/100 pero está a 31,9 GB (al límite); IQ4_XS 1M hace 98/100
+  con 24,3 GB. Ver [OFFICIAL-LONG.es.md](OFFICIAL-LONG.es.md).
 - **Loop:** no mejora GSM8K y cuesta ~2,5×; no compensa para uso general.
 - **Migración:** el motor oficial 0.1.74 es más lento que nuestro build custom
   0.1.73. No conviene migrar el servicio diario todavía.
 
 **Recomendación:** mantener el build custom + IQ4_XS como titular diario
-(velocidad y 512K). Usar Q4_K_XL oficial 256K solo como perfil de máxima
-calidad si +1 GSM8K justifica +4 GB y la pérdida de velocidad; el Loop queda
-aparcado hasta que haya una mejora de rendimiento o un bench más difícil que
-demuestre su utilidad.
+(velocidad y 512K). Usar Q4_K_XL oficial 256K/1M como perfil de máxima calidad
+si +1 GSM8K justifica +4 GB y la pérdida de velocidad; para 1M con margen, IQ4_XS.
+El Loop queda aparcado hasta que haya una mejora de rendimiento o un bench más
+difícil que demuestre su utilidad.
 
 ## Reproducir
 

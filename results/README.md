@@ -52,6 +52,10 @@ after measuring; these files are historical.
 | `official/compare-official-256k/q4-256k-loop/` | Q4_K_XL + Loop |
 | `official/verify-256k/q4-256k/gsm8k-run{1,2,3}.json` | 99/100 × 3 |
 | `official/verify-256k/iq4-256k/gsm8k-run{1,2,3}.json` | 98/100 × 3 |
+| `official-long/official-q4-512k/` | 512K Q4_K_XL: bench, GSM8K, 505K needle |
+| `official-long/official-iq4-512k/` | 512K IQ4_XS: bench, GSM8K, 505K needle |
+| `official-long/official-q4-1m/` | 1M Q4_K_XL: bench, GSM8K, 1M needle |
+| `official-long/official-iq4-1m/` | 1M IQ4_XS: bench, GSM8K, 1M needle |
 
 See [`../docs/OFFICIAL-0.2.26.en.md`](../docs/OFFICIAL-0.2.26.en.md) /
 [es](../docs/OFFICIAL-0.2.26.es.md).

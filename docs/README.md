@@ -3,6 +3,7 @@
 | English | Español | What / Qué |
 |---|---|---|
 | [OFFICIAL-0.2.26.en.md](OFFICIAL-0.2.26.en.md) | [OFFICIAL-0.2.26.es.md](OFFICIAL-0.2.26.es.md) | Official Strata 0.1.74 vs custom 0.1.73, Loop, Q4 vs IQ4 at 256K |
+| [OFFICIAL-LONG.en.md](OFFICIAL-LONG.en.md) | [OFFICIAL-LONG.es.md](OFFICIAL-LONG.es.md) | Official 512K/1M validation, 505K/1M needles, speed and VRAM |
 | [VARIANTS.en.md](VARIANTS.en.md) | [VARIANTS.es.md](VARIANTS.es.md) | Custom-engine IQ4_XS vs Q4_K_XL at 256K |
 | [SGLANG-VS-STRATA.en.md](SGLANG-VS-STRATA.en.md) | [SGLANG-VS-STRATA.es.md](SGLANG-VS-STRATA.es.md) | Single-stream vs concurrency trade-off |
 

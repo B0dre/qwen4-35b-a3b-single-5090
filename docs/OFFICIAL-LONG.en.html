@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Official Strata 0.2.26: 512K and 1M validation</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: #0d1117; color: #c9d1d9;
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+a { color: #58a6ff; text-decoration: none; }
+a:hover { text-decoration: underline; }
+.site-header {
+  position: sticky; top: 0; z-index: 10; backdrop-filter: blur(12px);
+  background: rgba(13,17,23,.88); border-bottom: 1px solid #21262d;
+}
+.site-header .wrap {
+  max-width: 1120px; margin: 0 auto; padding: 13px 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.brand { color: #f0f6fc; font-weight: 700; letter-spacing: .01em; }
+.brand span { color: #2dd4bf; font-weight: 500; }
+nav { display: flex; gap: 16px; font-size: 14px; }
+nav a[aria-current="page"] { color: #f0f6fc; font-weight: 600; }
+main {
+  max-width: 1120px; margin: 0 auto; padding: 34px 24px 80px;
+}
+h1, h2, h3, h4 { color: #f0f6fc; line-height: 1.25; margin-top: 1.6em; }
+h1 { font-size: 2.15rem; border-bottom: 1px solid #21262d; padding-bottom: .35em; }
+h2 { font-size: 1.55rem; border-bottom: 1px solid #21262d; padding-bottom: .25em; }
+h3 { font-size: 1.22rem; }
+p, li { color: #c9d1d9; }
+strong { color: #f0f6fc; }
+blockquote {
+  margin: 1.2em 0; padding: .8em 1.1em; border-left: 4px solid #2dd4bf;
+  background: #0f1830; color: #b7c7e0; border-radius: 0 8px 8px 0;
+}
+code {
+  background: #161b22; border: 1px solid #21262d; border-radius: 6px;
+  padding: .12em .35em; font: .88em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #e6edf3;
+}
+pre {
+  background: #0b1220; border: 1px solid #21262d; border-radius: 10px;
+  padding: 16px 18px; overflow: auto; line-height: 1.5;
+}
+pre code { background: none; border: 0; padding: 0; font-size: .88em; }
+table { width: 100%; border-collapse: collapse; margin: 1.1em 0; display: block; overflow-x: auto; }
+th, td { border: 1px solid #30363d; padding: 8px 11px; text-align: left; vertical-align: top; }
+th { background: #161b22; color: #f0f6fc; }
+tr:nth-child(even) td { background: #0f141c; }
+img { max-width: 100%; height: auto; border-radius: 12px; border: 1px solid #21262d; }
+hr { border: 0; border-top: 1px solid #21262d; margin: 2em 0; }
+.footer { max-width: 1120px; margin: 0 auto; padding: 0 24px 40px; color: #8b949e; font-size: 13px; }
+.footer a { color: #8b949e; }
+@media (max-width: 700px) {
+  .site-header .wrap { align-items: flex-start; flex-direction: column; }
+  main { padding: 24px 16px 60px; }
+  h1 { font-size: 1.7rem; }
+}
+</style>
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <div class="brand">Qwen4-35B-A3B <span>Single-5090</span></div>
+  <nav><a href="../index.html">← Index</a></nav>
+</div></header>
+<main>
+<h1 id="official-strata-0226-512k-and-1m-validation">Official Strata 0.2.26: 512K and 1M validation</h1>
+<p>Official <code>strata</code> 0.1.74 engine, <strong>no YaRN</strong> (the GGUF build is native 1M),
+<code>--kv-resident 20480</code>, int8 KV, prefill 1024, MTP, GPU vision and tools.
+RTX 5090 32 GB, <strong>2026-12-06</strong>.</p>
+<h2 id="results">Results</h2>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th style="text-align: right;">GSM8K</th>
+<th>Needle</th>
+<th style="text-align: right;">2K TTFT / decode</th>
+<th style="text-align: right;">8K</th>
+<th style="text-align: right;">32K</th>
+<th style="text-align: right;">64K</th>
+<th style="text-align: right;">Peak VRAM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>official-q4-512k</code></td>
+<td style="text-align: right;"><strong>99/100</strong></td>
+<td>505,372 tok, 145.9 s</td>
+<td style="text-align: right;">0.499 s / 370.0</td>
+<td style="text-align: right;">1.545 / 372.3</td>
+<td style="text-align: right;">5.787 / 372.1</td>
+<td style="text-align: right;">17.194 / <strong>198.5</strong></td>
+<td style="text-align: right;">31,132 MiB</td>
+</tr>
+<tr>
+<td><code>official-iq4-512k</code></td>
+<td style="text-align: right;"><strong>98/100</strong></td>
+<td>505,372 tok, 147.6 s</td>
+<td style="text-align: right;">0.507 / 359.7</td>
+<td style="text-align: right;">1.542 / 395.0</td>
+<td style="text-align: right;">5.659 / 371.9</td>
+<td style="text-align: right;">11.683 / 333.1</td>
+<td style="text-align: right;">27,054 MiB</td>
+</tr>
+<tr>
+<td><code>official-q4-1m</code></td>
+<td style="text-align: right;"><strong>99/100</strong></td>
+<td><strong>999,923 tok, 431.0 s</strong></td>
+<td style="text-align: right;">0.617 / 365.8</td>
+<td style="text-align: right;">1.852 / 329.8</td>
+<td style="text-align: right;">6.742 / 349.9</td>
+<td style="text-align: right;">13.633 / 336.8</td>
+<td style="text-align: right;"><strong>31,932 MiB</strong></td>
+</tr>
+<tr>
+<td><code>official-iq4-1m</code></td>
+<td style="text-align: right;"><strong>98/100</strong></td>
+<td><strong>999,923 tok, 421.7 s</strong></td>
+<td style="text-align: right;">0.593 / 353.7</td>
+<td style="text-align: right;">1.738 / 362.4</td>
+<td style="text-align: right;">6.385 / 357.2</td>
+<td style="text-align: right;">13.217 / 319.0</td>
+<td style="text-align: right;">24,317 MiB</td>
+</tr>
+</tbody>
+</table>
+<p>Decode is tok/s; TTFT is seconds. Bench uses 3 prompts and 256 output tokens,
+<code>reasoning_effort=off</code>. Quality is the same 100 GSM8K questions, seed 42,
+greedy, reasoning high. Vision (<code>42</code> → <code>42</code>), parallel tools and reasoning
+off/low/high passed on all four profiles.</p>
+<h2 id="what-the-numbers-mean">What the numbers mean</h2>
+<ul>
+<li><strong>1M is real.</strong> Both quants retrieved a code buried at the start of a
+  <strong>999,923-token</strong> prompt exactly. Q4 took 431.0 s; IQ4 421.7 s.</li>
+<li><strong>Q4_K_XL is +1 GSM8K everywhere</strong> (99 vs 98), consistent with the 256K
+  runs. It fixes #47; both fail #42.</li>
+<li><strong>Q4_K_XL 1M is at the VRAM edge:</strong> 31,932 MiB peak on a 32,607 MiB card.
+  The vision smoke still passed, but any other GPU process would break it.</li>
+<li><strong>IQ4_XS 1M is the safer 1M profile:</strong> 24,317 MiB, 98/100.</li>
+<li><strong>The official engine is slow versus the custom 0.1.73 build:</strong> the custom
+  512K profile retrieved 505K in <strong>75.7 s</strong>; the official 512K takes <strong>~146 s</strong>
+  and 1M takes <strong>~422–431 s</strong>. Official prefill is ~2.3–3.5k tok/s here vs
+  ~6.7k custom.</li>
+<li>The Q4 512K 64K cell (<strong>198.5 tok/s</strong>, 31.1 GiB) is an outlier consistent
+  with memory pressure; IQ4 512K at 64K is 333.1 tok/s. Q4 1M at 64K is
+  336.8 tok/s.</li>
+</ul>
+<h2 id="recommendation">Recommendation</h2>
+<ul>
+<li><strong>Daily driver:</strong> custom 0.1.73 + IQ4_XS 512K (faster, 6.4 GB headroom).</li>
+<li><strong>1M quality profile:</strong> official Q4_K_XL 1M (99/100) if the 5090 is free;
+  otherwise official IQ4_XS 1M (98/100, 24.3 GB).</li>
+<li><strong>Do not use official 1M as a concurrent server:</strong> Q4 is already at 31.9 GB
+  and the engine is single-user in this recipe.</li>
+<li><strong>No YaRN needed</strong> on the official engine: the GGUF build is native 1M.</li>
+</ul>
+<h2 id="reproduce">Reproduce</h2>
+<pre><code class="language-bash">cd /home/server/models/qwen4-35b-a3b-single-5090
+./scripts/compare-official-long.sh
+</code></pre>
+<p>Receipts: <code>results/official-long/&lt;profile&gt;/</code> (bench, GSM8K, needle).</p>
+</main>
+<footer class="footer">
+  Rendered from <code>docs/OFFICIAL-LONG.en.md</code> ·
+  <a href="../index.html">index</a> · local preview
+</footer>
+</body>
+</html>

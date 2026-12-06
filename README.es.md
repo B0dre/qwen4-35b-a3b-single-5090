@@ -11,6 +11,7 @@ de 32 GB** (`sm_120`): **512K de contexto**, **visión GPU**, **tool calling**,
 - **Contexto y memoria:** **524.288 tokens** con KV int8 y **YaRN ×2**; 10.240/10.240 expertos en VRAM; PLE en RAM; encoder de visión GPU elástico.
 - **Verificado:** needle exacto a **505.452 tokens**; **GSM8K 100: 98/100**; visión (`42` → `42`), tools en paralelo y reasoning off/low/high.
 - **Single-stream:** **452–478 tok/s de decode**, **0,43 s TTFT a 2K**, **8,24 s a 64K**.
+- **1M oficial validado:** needle exacto a **999.923 tokens** con el motor oficial 0.2.26 (Q4_K_XL 431 s, IQ4_XS 422 s); el custom 512K sigue siendo el diario más rápido.
 
 **English:** [README.md](README.md)
 
@@ -95,10 +96,25 @@ Q4_K_XL gana **una pregunta** (arregla #47; ambos fallan #42), pero usa +4 GB y
 el engine oficial es **8–16% más lento** que nuestro build custom 0.1.73 en
 single-stream. **Loop** (dos pasadas de razonamiento) dio **98/100** en ambos
 quants y tardó **171–188 s** frente a **68–71 s**: no mejora GSM8K y no
-compensa. La release oficial también reporta UD-Q4_K_XL a **1M de tokens en una tarjeta
-de 32 GB** con offload de expertos; nosotros no validamos esa ruta. Datos
-completos: [docs/OFFICIAL-0.2.26.es.md](docs/OFFICIAL-0.2.26.es.md) /
-[en](docs/OFFICIAL-0.2.26.en.md).
+compensa.
+
+También validamos **512K y 1M** en el motor oficial (sin YaRN; 1M nativo,
+`--kv-resident 20480`):
+
+| Perfil oficial | GSM8K | Needle | Decode 64K | VRAM |
+|---|---:|---|---:|---:|
+| `q4-512k` | **99/100** | 505.372 tok / 145,9 s | 198,5* | 31.132 MiB |
+| `iq4-512k` | 98/100 | 505.372 tok / 147,6 s | 333,1 | 27.054 MiB |
+| `q4-1m` | **99/100** | **999.923 tok / 431,0 s** | 336,8 | **31.932 MiB** |
+| `iq4-1m` | 98/100 | **999.923 tok / 421,7 s** | 319,0 | 24.317 MiB |
+
+\*Q4 512K a 64K es un outlier de presión de memoria. **1M funciona exacto**,
+pero Q4 está al límite de VRAM y el motor oficial tarda ~146 s para 505K frente
+a 75,7 s del custom 512K. Datos completos:
+[docs/OFFICIAL-0.2.26.es.md](docs/OFFICIAL-0.2.26.es.md) /
+[en](docs/OFFICIAL-0.2.26.en.md) ·
+[OFFICIAL-LONG.es.md](docs/OFFICIAL-LONG.es.md) /
+[en](docs/OFFICIAL-LONG.en.md).
 
 ### SGLang sigue siendo el rey de la concurrencia
 
@@ -202,6 +218,10 @@ Perfiles:
 | `./run.sh serve official-q4-256k-loop` | 262.144 | Q4_K_XL + Loop | oficial 0.2.26 |
 | `./run.sh serve official-iq4-256k` | 262.144 | IQ4_XS | oficial 0.2.26 |
 | `./run.sh serve official-iq4-256k-loop` | 262.144 | IQ4_XS + Loop | oficial 0.2.26 |
+| `./run.sh serve official-q4-512k` | 524.288 | Q4_K_XL | oficial, 1M nativo |
+| `./run.sh serve official-iq4-512k` | 524.288 | IQ4_XS | oficial, 1M nativo |
+| `./run.sh serve official-q4-1m` | 1.048.576 | Q4_K_XL | oficial, límite VRAM |
+| `./run.sh serve official-iq4-1m` | 1.048.576 | IQ4_XS | oficial, 24,3 GB |
 
 Los ficheros de `configs/` son plantillas con `@MODEL_ROOT@`,
 `@STRATA_ROOT@`, `@OFFICIAL_ROOT@` y `@REPO_ROOT@`. `run.sh` los renderiza en
@@ -213,6 +233,7 @@ Los ficheros de `configs/` son plantillas con `@MODEL_ROOT@`,
 ./run.sh bench 512k        # 2K/8K/32K/64K, arranca y para el server
 ./run.sh quality 512k      # GSM8K 100 + smoke de visión/tools/reasoning
 ./run.sh longctx 512k      # needle de ~505K
+./scripts/compare-official-long.sh  # oficial 512K/1M, cuatro perfiles
 ```
 
 Los scripts escriben recibos nuevos en `results/runs/`; los recibos congelados
@@ -253,6 +274,7 @@ de este README están en `results/512k/`, `results/256k/`,
 | `results/q4kxl-256k/` | comparación Q4_K_XL a 256K |
 | `results/official/compare-official-256k/` | oficial 0.2.26, cuatro perfiles |
 | `results/official/verify-256k/` | 3× GSM8K de IQ4/Q4 sin Loop |
+| `results/official-long/` | oficial 512K/1M: bench, GSM8K, needle 505K/1M |
 | `results/sglang/` | recibos históricos de SGLang DFlash2/MTP/tuning |
 
 `results/README.md` tiene el mapa completo de ficheros.

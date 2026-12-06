@@ -14,7 +14,7 @@ and writes the runnable config to `.runtime/server-<profile>.json`.
 | `512k` | `server-512k.json` | best recipe: IQ4_XS, YaRN ×2, vision GPU |
 | `256k` | `server-256k.json` | IQ4_XS, no YaRN, lower VRAM |
 | `256k-q4kxl` | `server-256k-q4kxl.json` | optional Q4_K_XL comparison |
-| `official-*` | `official-0.2.26/server-*.json` | official 0.1.74 engine, needs `OFFICIAL_ROOT` |
+| `official-*` | `official-0.2.26/server-*.json` | official 0.1.74 engine, needs `OFFICIAL_ROOT`; 256K, 512K and 1M profiles |
 
 Do not put real secrets in these files; use an untracked `.runtime` copy if you
 add an API key.

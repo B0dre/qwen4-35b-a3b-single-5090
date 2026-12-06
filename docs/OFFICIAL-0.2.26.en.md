@@ -65,16 +65,18 @@ release says performance upgrades are coming in the next update.
 - **Quality:** Q4_K_XL wins by **1 question** (99 vs 98), consistent over 3 runs.
   Not a 15% gain; marginal.
 - **Speed:** Q4_K_XL wins ~5% at 2–32K, loses ~5% at 64K and uses +4 GB.
-- **Context:** Q4_K_XL at 256K leaves only ~2.3 GB; 512K/1M with vision does not
-  look viable on 32 GB without offload.
+- **Context:** we later validated 512K and 1M: both quants retrieve 1M exactly.
+  Q4_K_XL 1M scores 99/100 but sits at 31.9 GB (the edge); IQ4_XS 1M scores
+  98/100 with 24.3 GB. See [OFFICIAL-LONG.en.md](OFFICIAL-LONG.en.md).
 - **Loop:** no GSM8K gain and ~2.5× slower; not worth it for general use.
 - **Migration:** the official 0.1.74 engine is slower than the custom 0.1.73
   build. Do not migrate the daily driver yet.
 
 **Recommendation:** keep the custom build + IQ4_XS as the daily driver (speed
-and 512K). Use official Q4_K_XL 256K only as a maximum-quality profile if +1
-GSM8K justifies +4 GB and lower speed; park Loop until there is a performance
-update or a harder benchmark that shows its value.
+and 512K). Use official Q4_K_XL 256K/1M as a maximum-quality profile if +1
+GSM8K justifies +4 GB and lower speed; for 1M with headroom, use IQ4_XS. Park
+Loop until there is a performance update or a harder benchmark that shows its
+value.
 
 ## Reproduce
 
