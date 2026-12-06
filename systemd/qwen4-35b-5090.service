@@ -1,0 +1,22 @@
+[Unit]
+Description=Qwen4-35B-A3B Single-5090 (Strata qwen4-opt, 512K)
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/server/models/qwen4-35b-a3b-single-5090
+Environment=MODEL_ROOT=/home/server/models/qwen4-gguf
+Environment=STRATA_ROOT=/home/server/models/Strata
+Environment=OFFICIAL_ROOT=/home/server/models/strata-official-0.2.26
+Environment=PYTHON=/home/server/Escritorio/AI/sglang-main/.venv/bin/python
+Environment=HOST=0.0.0.0
+Environment=PORT=7860
+LimitMEMLOCK=infinity
+ExecStart=/home/server/models/qwen4-35b-a3b-single-5090/run.sh serve 512k
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target

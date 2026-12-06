@@ -1,0 +1,15 @@
+# Docs / Documentación
+
+| English | Español | What / Qué |
+|---|---|---|
+| [OFFICIAL-0.2.26.en.md](OFFICIAL-0.2.26.en.md) | [OFFICIAL-0.2.26.es.md](OFFICIAL-0.2.26.es.md) | Official Strata 0.1.74 vs custom 0.1.73, Loop, Q4 vs IQ4 at 256K |
+| [VARIANTS.en.md](VARIANTS.en.md) | [VARIANTS.es.md](VARIANTS.es.md) | Custom-engine IQ4_XS vs Q4_K_XL at 256K |
+| [SGLANG-VS-STRATA.en.md](SGLANG-VS-STRATA.en.md) | [SGLANG-VS-STRATA.es.md](SGLANG-VS-STRATA.es.md) | Single-stream vs concurrency trade-off |
+
+The frozen raw receipts are in [`../results/`](../results/). The headline
+recipe is in [`../README.md`](../README.md) (English) and
+[`../README.es.md`](../README.es.md) (Spanish).
+
+Los recibos crudos congelados están en [`../results/`](../results/). La receta
+principal está en [`../README.md`](../README.md) (inglés) y
+[`../README.es.md`](../README.es.md) (español).

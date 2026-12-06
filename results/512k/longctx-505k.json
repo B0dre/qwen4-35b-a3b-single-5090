@@ -1,0 +1,40 @@
+{
+  "id": "chatcmpl-4f6b6161d9614c5f8b2cd664",
+  "object": "chat.completion",
+  "created": 1796386582,
+  "model": "qwen4",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "TITAN-8842-ZP"
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 505452,
+    "completion_tokens": 11,
+    "total_tokens": 505463,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  },
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 505452,
+    "prompt_ms": 75334.5,
+    "prompt_per_token_ms": 0.149,
+    "prompt_per_second": 6709.4,
+    "predicted_n": 11,
+    "predicted_ms": 34.6,
+    "predicted_per_token_ms": 3.145,
+    "predicted_per_second": 317.9,
+    "draft_n": 12,
+    "draft_n_accepted": 5
+  }
+}

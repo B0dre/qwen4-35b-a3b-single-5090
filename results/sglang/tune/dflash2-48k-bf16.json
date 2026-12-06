@@ -1,0 +1,36 @@
+{
+  "summary": {
+    "requests": 1,
+    "ok": 1,
+    "total_output_tokens": 1,
+    "wall_s": 0.126,
+    "aggregate_tps": 7.93,
+    "ttft_median_s": 0.1258,
+    "ttft_p95_s": 0.1258,
+    "decode_median_tps": 0.0,
+    "decode_p95_tps": 0.0,
+    "completion_median": 1,
+    "prompt_median": 1,
+    "label": "dflash2-48k-bf16",
+    "model": "qwen4",
+    "input_len_target": 32768,
+    "output_len_target": 256,
+    "concurrency": 1,
+    "num_prompts": 1,
+    "reasoning_effort": "off",
+    "prompt_tokens_real": 32813,
+    "vram_peak_mib": 31123,
+    "vram_start_mib": 31123
+  },
+  "requests": [
+    {
+      "ttft_s": 0.1258,
+      "total_s": 0.126,
+      "completion_tokens": 1,
+      "prompt_tokens": 1,
+      "decode_tps": 0.0,
+      "e2e_tps": 7.95,
+      "chars": 0
+    }
+  ]
+}

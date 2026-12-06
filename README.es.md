@@ -1,0 +1,279 @@
+# Receta Qwen4-35B-A3B Single-5090 (RTX 5090 32 GB, SM120)
+
+![Tarjeta de benchmark Qwen4-35B-A3B Single-5090](assets/benchmark-card.png)
+
+Receta de serving para **`Qwen/Qwen4-35B-A3B`** en una sola **NVIDIA RTX 5090
+de 32 GB** (`sm_120`): **512K de contexto**, **visión GPU**, **tool calling**,
+**MTP** y el mayor decode single-stream que medimos.
+
+- **Modelo:** [`unsloth/Qwen4-35B-A3B-GGUF`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) `UD-IQ4_XS` (32,0 GB: shard 1 + PLE shard 2), `MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf` y `mmproj-F16.gguf`.
+- **Motor:** [`alesha-pro/Strata`](https://github.com/alesha-pro/Strata), rama `qwen4-opt`, commit `3c7556d`, engine **0.1.73**, geometría `q4_lite`, CUDA 13.2, `sm_120`.
+- **Contexto y memoria:** **524.288 tokens** con KV int8 y **YaRN ×2**; 10.240/10.240 expertos en VRAM; PLE en RAM; encoder de visión GPU elástico.
+- **Verificado:** needle exacto a **505.452 tokens**; **GSM8K 100: 98/100**; visión (`42` → `42`), tools en paralelo y reasoning off/low/high.
+- **Single-stream:** **452–478 tok/s de decode**, **0,43 s TTFT a 2K**, **8,24 s a 64K**.
+
+**English:** [README.md](README.md)
+
+---
+
+## Resultados principales (RTX 5090 32 GB)
+
+Todos los números tienen su JSON crudo en [`results/`](results/). Bench: una
+petición cada vez, 256 tokens de salida, `reasoning_effort=off`.
+
+| Prueba | TTFT | Decode tok/s | E2E tok/s |
+|---|---:|---:|---:|
+| 2K in / 256 out, c=1 | 0,431 s | **452,4** | 256,3 |
+| 8K in / 256 out, c=1 | 1,138 s | **477,5** | 152,0 |
+| 32K in / 256 out, c=1 | 4,207 s | **451,1** | 49,9 |
+| 64K in / 256 out, c=1 | 8,241 s | **442,3** | 28,1 |
+
+- **VRAM:** 27.861 MiB en reposo (visión descargada) / **29.474 MiB con visión**.
+- **Prefill:** 6,7–7,8k tok/s (6.709 tok/s a 505K; 7.781 tok/s a 64K).
+- **Prompt de 64K:** 63.725 tokens reales; ningún bench pasa de 64K.
+- **Contexto largo:** needle de 505.452 tokens, **exacto**, **75,7 s** TTFT (6.709 tok/s de prefill).
+- **Calidad:** GSM8K 100, seed 42, greedy, reasoning high: **98/100**, 0 fallos de parseo.
+- **Funciones:** visión GPU 951 MiB (elástica), tools en paralelo, niveles de reasoning.
+- **El batch no es el objetivo:** 2×131K / 4×64K se quedan en **~122 tok/s agregados**; para 4 agentes concurrentes SGLang DFlash2 (447–460 tok/s) es muy superior.
+
+### Perfil 256K (menos VRAM / más margen)
+
+El mismo modelo con ventana de 262.144 tokens, sin YaRN, visión GPU, prefill 1024:
+
+| Prueba | TTFT | Decode tok/s | E2E tok/s |
+|---|---:|---:|---:|
+| 2K | 0,430 s | 408,1 | 244,1 |
+| 8K | 1,284 s | 428,2 | 137,6 |
+| 32K | 4,641 s | 452,8 | 49,2 |
+| 64K | 8,843 s | 423,9 | 27,2 |
+
+VRAM **24.531 MiB**; GSM8K **98/100**. Úsalo si compartes la 5090 con otras
+tareas o quieres más VRAM libre.
+
+---
+
+## Por qué esta es la mejor receta en una 5090
+
+### Los 512K son reales, no solo una configuración
+
+El modelo fue entrenado a 262.144 tokens. El perfil 512K usa
+`--rope-scaling yarn --rope-scale 2`; un código secreto enterrado al principio
+de un prompt de **505.452 tokens** se recuperó exacto en **75,7 s**. Sin YaRN
+el engine avisa de que las posiciones por encima de 262K usan ángulos no
+entrenados.
+
+### IQ4_XS es mejor que Q4_K_XL para el día a día
+
+También montamos y probamos **UD-Q4_K_XL** (mismo engine, mismo 256K, visión GPU):
+
+| 256K, engine custom | IQ4_XS | Q4_K_XL |
+|---|---:|---:|
+| GSM8K 100 | **98/100** | **98/100** |
+| Decode 32K | **452,8 tok/s** | 443,9 tok/s |
+| Decode 64K | **423,9 tok/s** | 403,4 tok/s |
+| VRAM | **24.531 MiB** | 28.607 MiB |
+
+Q4_K_XL cuesta **+4 GB** y no mejora GSM8K con el engine custom 0.1.73. Queda
+solo como perfil opcional. Datos completos:
+[docs/VARIANTS.es.md](docs/VARIANTS.es.md) /
+[en](docs/VARIANTS.en.md).
+
+### Probamos Strata oficial 0.2.26, pero no es el diario
+
+El engine oficial 0.1.74 (release 0.2.26) soporta ambos quants y añade el
+**Loop**. A 256K:
+
+| Oficial 0.2.26 | IQ4_XS | Q4_K_XL |
+|---|---:|---:|
+| GSM8K 100 (3 pasadas) | 98/100 (3/3) | **99/100** (3/3) |
+| Decode 2K | 375,7 tok/s | **399,4** |
+| Decode 32K | 383,5 | **401,6** |
+| Decode 64K | **357,4** | 339,1 |
+| VRAM | **25.807 MiB** | 29.883 MiB |
+
+Q4_K_XL gana **una pregunta** (arregla #47; ambos fallan #42), pero usa +4 GB y
+el engine oficial es **8–16% más lento** que nuestro build custom 0.1.73 en
+single-stream. **Loop** (dos pasadas de razonamiento) dio **98/100** en ambos
+quants y tardó **171–188 s** frente a **68–71 s**: no mejora GSM8K y no
+compensa. La release oficial también reporta UD-Q4_K_XL a **1M de tokens en una tarjeta
+de 32 GB** con offload de expertos; nosotros no validamos esa ruta. Datos
+completos: [docs/OFFICIAL-0.2.26.es.md](docs/OFFICIAL-0.2.26.es.md) /
+[en](docs/OFFICIAL-0.2.26.en.md).
+
+### SGLang sigue siendo el rey de la concurrencia
+
+SGLang DFlash2 mantiene 447–460 tok/s con 4 peticiones reales a 31K–52K de
+contexto. El single-stream de Strata es mucho más rápido y su contexto es mucho
+mayor, pero su scheduler no escala con este modelo. Elige **Strata 512K** para
+un usuario / contexto máximo, **SGLang** para cuatro agentes. Datos completos:
+[docs/SGLANG-VS-STRATA.es.md](docs/SGLANG-VS-STRATA.es.md) /
+[en](docs/SGLANG-VS-STRATA.en.md).
+
+---
+
+## Arranque rápido
+
+### Hardware / software usado
+
+- NVIDIA RTX 5090 32.607 MiB, driver 595.99.02, CUDA 13.2, SM120.
+- AMD Ryzen 9 5950X, 32 hilos, 48 GiB RAM.
+- Linux, Python 3.12. El server usa el entorno de
+  `/home/server/Escritorio/AI/sglang-main/.venv` en esta máquina; pon `PYTHON`
+  a cualquier entorno con `tokenizers`, `jinja2`, `numpy`, `Pillow`, `requests`,
+  `psutil`.
+- Disco: ~50 GB para IQ4_XS + trunk/pack; Q4_K_XL añade ~77 GB.
+
+### 1. Compilar Strata `qwen4-opt`
+
+```bash
+git clone --branch qwen4-opt https://github.com/alesha-pro/Strata.git
+cd Strata
+git checkout 3c7556d
+export PATH="/home/server/Escritorio/AI/sglang-main/.venv/bin:$PATH"   # ninja
+cmake -S engine -B build -G Ninja \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DSTRATA_ENABLE_CUDA=ON \
+  -DSTRATA_GEOMETRY=q4_lite \
+  -DCMAKE_CUDA_ARCHITECTURES=120 \
+  -DCUDAToolkit_ROOT=/usr/local/cuda \
+  -DCMAKE_CUDA_COMPILER=/usr/local/cuda/bin/nvcc \
+  -DSTRATA_BUILD_TESTS=OFF
+cmake --build build --target strata -j32
+
+cmake -S terminal/tools/vision -B build-vision-cuda -G Ninja \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DSTRATA_VISION_CUDA=ON \
+  -DCMAKE_CUDA_ARCHITECTURES=120 \
+  -DCUDAToolkit_ROOT=/usr/local/cuda \
+  -DCMAKE_CUDA_COMPILER=/usr/local/cuda/bin/nvcc
+cmake --build build-vision-cuda --target strata-vision -j16
+```
+
+`q4_lite` es obligatorio: es la geometría de 40 capas / 2048 hidden / 256
+expertos. La geometría por defecto `flash_next` rechaza este GGUF.
+
+### 2. Descargar el modelo
+
+```bash
+export MODEL_ROOT=/home/server/models/qwen4-gguf
+hf download unsloth/Qwen4-35B-A3B-GGUF \
+  --include "UD-IQ4_XS/*" --include "MTP/*" --include "mmproj-F16.gguf" \
+  --local-dir "$MODEL_ROOT"
+```
+
+| Fichero | Bytes | SHA256 |
+|---|---:|---|
+| `UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf` | 20.516.282.464 | `513d029c8c267ee07c9d6742dd9958629bb73d4046604524ce3a6734b813120c` |
+| `UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf` | 11.520.258.240 | `419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4` |
+| `MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf` | 2.006.805.984 | `397b01d27efe1fc0f3f53bafb33f9d4f065cb1c22d7e4b5d042823e03b571f89` |
+| `mmproj-F16.gguf` | 899.283.200 | `3805de49141d2695d7d399ec67766b9f9d9b5f7b00050c1f3e78b3793be77ac6` |
+
+### 3. Preparar trunk, pack, MTP y perfil
+
+```bash
+export MODEL_ROOT=/home/server/models/qwen4-gguf
+export STRATA_ROOT=/home/server/models/Strata
+export PYTHON=/home/server/Escritorio/AI/sglang-main/.venv/bin/python
+QUANT=IQ4 ./scripts/prepare.sh
+```
+
+Esto escribe `trunk40`, `pack-trunk40` (expertos + dense + tokenizer), el
+runtime MTP Q4_0 con el draft vocab inglés de 40.525 tokens y el perfil 40×256.
+`QUANT=Q4` prepara el Q4_K_XL opcional; `QUANT=all` prepara ambos.
+
+### 4. Arrancar
+
+```bash
+./run.sh doctor 512k       # comprueba rutas, sin GPU
+./run.sh serve 512k        # primer plano, 0.0.0.0:7860
+# o
+./run.sh start 512k        # segundo plano + espera de health
+./run.sh stop
+```
+
+Perfiles:
+
+| Comando | Contexto | Modelo | Nota |
+|---|---:|---|---|
+| `./run.sh serve 512k` | 524.288 | IQ4_XS | **por defecto / mejor receta** |
+| `./run.sh serve 256k` | 262.144 | IQ4_XS | menos VRAM, sin YaRN |
+| `./run.sh serve 256k-q4kxl` | 262.144 | Q4_K_XL | prueba de calidad opcional |
+| `./run.sh serve official-q4-256k` | 262.144 | Q4_K_XL | oficial 0.2.26 |
+| `./run.sh serve official-q4-256k-loop` | 262.144 | Q4_K_XL + Loop | oficial 0.2.26 |
+| `./run.sh serve official-iq4-256k` | 262.144 | IQ4_XS | oficial 0.2.26 |
+| `./run.sh serve official-iq4-256k-loop` | 262.144 | IQ4_XS + Loop | oficial 0.2.26 |
+
+Los ficheros de `configs/` son plantillas con `@MODEL_ROOT@`,
+`@STRATA_ROOT@`, `@OFFICIAL_ROOT@` y `@REPO_ROOT@`. `run.sh` los renderiza en
+`.runtime/` con tus rutas; edita la plantilla solo si cambias la receta.
+
+### 5. Reproducir las mediciones
+
+```bash
+./run.sh bench 512k        # 2K/8K/32K/64K, arranca y para el server
+./run.sh quality 512k      # GSM8K 100 + smoke de visión/tools/reasoning
+./run.sh longctx 512k      # needle de ~505K
+```
+
+Los scripts escriben recibos nuevos en `results/runs/`; los recibos congelados
+de este README están en `results/512k/`, `results/256k/`,
+`results/q4kxl-256k/` y `results/official/`.
+
+> **No hay API key configurada.** Cualquiera que alcance el puerto 7860 puede
+> usar el modelo. Añade `"api_key"` a un config o `--api-key` antes de exponerlo.
+
+---
+
+## Estructura del repo
+
+```text
+.
+├── README.md / README.es.md      # inglés / español
+├── assets/benchmark-card.png
+├── configs/
+│   ├── server-512k.json          # plantilla de la mejor receta
+│   ├── server-256k.json
+│   ├── server-256k-q4kxl.json
+│   └── official-0.2.26/          # comparaciones con el oficial 0.1.74
+├── data/gsm8k_test.jsonl         # mismas 100 preguntas
+├── docs/                         # comparativas y detalles EN/ES
+├── results/                      # JSON crudos, congelados
+├── scripts/                      # bench, GSM8K, smoke, longctx, prep
+├── systemd/qwen4-35b-5090.service
+├── run.sh / stop.sh
+└── patches/README.md             # sin parches; commit fijado
+```
+
+## Recibos de resultados
+
+| Carpeta | Contenido |
+|---|---|
+| `results/512k/` | 2K/8K/32K/64K, GSM8K, needle 505K, log del engine |
+| `results/256k/` | baseline IQ4_XS a 256K |
+| `results/q4kxl-256k/` | comparación Q4_K_XL a 256K |
+| `results/official/compare-official-256k/` | oficial 0.2.26, cuatro perfiles |
+| `results/official/verify-256k/` | 3× GSM8K de IQ4/Q4 sin Loop |
+| `results/sglang/` | recibos históricos de SGLang DFlash2/MTP/tuning |
+
+`results/README.md` tiene el mapa completo de ficheros.
+
+## Limitaciones
+
+- Es una receta **single-user**. Los slots de batch existen, pero el agregado
+  se queda en ~122 tok/s; no la uses para cuatro agentes.
+- 512K usa 29,5 GB con visión y deja ~3 GB; cierra otros programas de GPU.
+- La 5090 es el objetivo. Otras tarjetas necesitan otro `--expert-cache`,
+  `CMAKE_CUDA_ARCHITECTURES` y probablemente menos contexto.
+- IQ4_XS es un quant de 4 bits; Q4_K_XL es un fallback de más calidad, no una
+  mejora gratis. El 99/100 oficial es +1 pregunta por +4 GB y menos velocidad.
+- `--compat-bf16` es necesario para las proyecciones Q8_0 pequeñas de Unsloth;
+  expertos y PLE quedan intactos.
+- La licencia del modelo y la MIT de Strata son separadas; ver
+  [NOTICE.md](NOTICE.md).
+
+## Créditos
+
+- Qwen4-35B-A3B de Qwen; GGUF de Unsloth.
+- Strata de Niko1221 y contribuidores; rama `qwen4-opt` de alesha-pro.
+- Vision reader y server del proyecto Strata.
+- Mediciones, recetas y errores: los recibos de `results/` de este repo.

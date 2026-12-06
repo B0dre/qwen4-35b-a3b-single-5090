@@ -1,0 +1,176 @@
+{
+  "summary": {
+    "requests": 16,
+    "ok": 16,
+    "total_output_tokens": 4096,
+    "wall_s": 12.565,
+    "aggregate_tps": 325.99,
+    "ttft_median_s": 4.6587,
+    "ttft_p95_s": 5.1843,
+    "decode_median_tps": 203.24,
+    "decode_p95_tps": 245.92,
+    "completion_median": 256.0,
+    "prompt_median": 2115.0,
+    "label": "dflash2-c8-2k",
+    "model": "qwen4",
+    "input_len_target": 2048,
+    "output_len_target": 256,
+    "concurrency": 8,
+    "num_prompts": 16,
+    "reasoning_effort": "off",
+    "prompt_tokens_real": 2092,
+    "vram_peak_mib": 30537,
+    "vram_start_mib": 30537,
+    "metrics_accept": [
+      "sglang:spec_accept_length{engine_type=\"unified\",model_name=\"qwen4\",moe_ep_rank=\"0\",pp_rank=\"0\",tp_rank=\"0\"} 2.95",
+      "sglang:spec_accept_rate{engine_type=\"unified\",model_name=\"qwen4\",moe_ep_rank=\"0\",pp_rank=\"0\",tp_rank=\"0\"} 0.2785714285714286",
+      "sglang:spec_block_accept_length{engine_type=\"unified\",model_name=\"qwen4\",moe_ep_rank=\"0\",pp_rank=\"0\",tp_rank=\"0\"} 0.0"
+    ]
+  },
+  "requests": [
+    {
+      "ttft_s": 0.3978,
+      "total_s": 1.435,
+      "completion_tokens": 256,
+      "prompt_tokens": 2115,
+      "decode_tps": 245.92,
+      "e2e_tps": 178.44,
+      "chars": 1150
+    },
+    {
+      "ttft_s": 0.4025,
+      "total_s": 1.801,
+      "completion_tokens": 256,
+      "prompt_tokens": 2115,
+      "decode_tps": 182.3,
+      "e2e_tps": 142.12,
+      "chars": 1164
+    },
+    {
+      "ttft_s": 1.6974,
+      "total_s": 2.898,
+      "completion_tokens": 256,
+      "prompt_tokens": 2113,
+      "decode_tps": 212.36,
+      "e2e_tps": 88.33,
+      "chars": 1203
+    },
+    {
+      "ttft_s": 2.0617,
+      "total_s": 3.368,
+      "completion_tokens": 256,
+      "prompt_tokens": 2113,
+      "decode_tps": 195.2,
+      "e2e_tps": 76.01,
+      "chars": 1243
+    },
+    {
+      "ttft_s": 3.1599,
+      "total_s": 4.325,
+      "completion_tokens": 256,
+      "prompt_tokens": 2113,
+      "decode_tps": 218.9,
+      "e2e_tps": 59.19,
+      "chars": 1074
+    },
+    {
+      "ttft_s": 3.6309,
+      "total_s": 4.914,
+      "completion_tokens": 256,
+      "prompt_tokens": 2113,
+      "decode_tps": 198.7,
+      "e2e_tps": 52.09,
+      "chars": 1188
+    },
+    {
+      "ttft_s": 4.587,
+      "total_s": 5.802,
+      "completion_tokens": 256,
+      "prompt_tokens": 2115,
+      "decode_tps": 209.95,
+      "e2e_tps": 44.13,
+      "chars": 1117
+    },
+    {
+      "ttft_s": 5.1843,
+      "total_s": 6.485,
+      "completion_tokens": 256,
+      "prompt_tokens": 2112,
+      "decode_tps": 196.11,
+      "e2e_tps": 39.48,
+      "chars": 1178
+    },
+    {
+      "ttft_s": 4.6364,
+      "total_s": 5.882,
+      "completion_tokens": 256,
+      "prompt_tokens": 2113,
+      "decode_tps": 204.68,
+      "e2e_tps": 43.52,
+      "chars": 1040
+    },
+    {
+      "ttft_s": 4.9554,
+      "total_s": 6.113,
+      "completion_tokens": 256,
+      "prompt_tokens": 2116,
+      "decode_tps": 220.33,
+      "e2e_tps": 41.88,
+      "chars": 1124
+    },
+    {
+      "ttft_s": 4.6811,
+      "total_s": 5.861,
+      "completion_tokens": 256,
+      "prompt_tokens": 2115,
+      "decode_tps": 216.1,
+      "e2e_tps": 43.68,
+      "chars": 1196
+    },
+    {
+      "ttft_s": 4.8085,
+      "total_s": 6.199,
+      "completion_tokens": 256,
+      "prompt_tokens": 2115,
+      "decode_tps": 183.43,
+      "e2e_tps": 41.3,
+      "chars": 1329
+    },
+    {
+      "ttft_s": 4.6968,
+      "total_s": 5.96,
+      "completion_tokens": 256,
+      "prompt_tokens": 2113,
+      "decode_tps": 201.8,
+      "e2e_tps": 42.95,
+      "chars": 1172
+    },
+    {
+      "ttft_s": 4.9165,
+      "total_s": 6.27,
+      "completion_tokens": 256,
+      "prompt_tokens": 2115,
+      "decode_tps": 188.35,
+      "e2e_tps": 40.83,
+      "chars": 1203
+    },
+    {
+      "ttft_s": 4.7468,
+      "total_s": 6.095,
+      "completion_tokens": 256,
+      "prompt_tokens": 2115,
+      "decode_tps": 189.09,
+      "e2e_tps": 42.0,
+      "chars": 1271
+    },
+    {
+      "ttft_s": 4.9605,
+      "total_s": 6.074,
+      "completion_tokens": 256,
+      "prompt_tokens": 2115,
+      "decode_tps": 229.03,
+      "e2e_tps": 42.15,
+      "chars": 1282
+    }
+  ]
+}
