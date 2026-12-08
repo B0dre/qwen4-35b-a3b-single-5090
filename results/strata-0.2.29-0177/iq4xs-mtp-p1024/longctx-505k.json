@@ -1,0 +1,13 @@
+{
+  "target_tokens": 505000,
+  "prompt_tokens": 505415,
+  "wall_s": 69.012,
+  "completion_tokens": 256,
+  "ttft_s": 67.056,
+  "prefill_tok_s": 7537.2,
+  "decode_tok_s": 159.2,
+  "draft_n": 240,
+  "draft_accepted": 122,
+  "content_head": "Aquí tienes una guía técnica detallada sobre la arquitectura de memoria y distribución de recursos en sistemas de inferencia de Inteligencia Artificial.\n\n***\n\n#",
+  "content": "Aquí tienes una guía técnica detallada sobre la arquitectura de memoria y distribución de recursos en sistemas de inferencia de Inteligencia Artificial.\n\n***\n\n### Guía Técnica: Arquitectura de Distribución de Memoria en Sistemas de Inferencia de LLMs\n\nLa inferencia eficiente de Grandes Modelos de Lenguaje (LLMs) depende críticamente de la gestión jerárquica de la memoria. El objetivo principal es minimizar la latencia (tiempo de respuesta) y maximizar el *throughput* (rendimiento), equilibrando el uso de la Memoria de Acceso Aleatorio (RAM del sistema) y la Memoria de Video (VRAM) de la GPU.\n\n#### 1. El Papel de los Expertos (Model Weights)\nLos \"expertos\" en este contexto se refieren a los pesos del modelo (los parámetros aprendidos, como en las arquitecturas Mixture of Experts o los modelos densos estándar).\n\n*   **Estrategia de Carga:** Dado que el ancho de banda de la VRAM (ej. HBM3 en GPUs de数据中心) es órdenes de magnitud superior al de la RAM del sistema (DDR4/DDR5), los pesos del modelo deben residir **ex"
+}

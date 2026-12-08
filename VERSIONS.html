@@ -72,13 +72,18 @@ hr { border: 0; border-top: 1px solid #21262d; margin: 2em 0; }
 <main>
 <h1 id="pinned-versions-versiones-fijadas">Pinned versions / Versiones fijadas</h1>
 <ul>
-<li><strong>Strata:</strong> <a href="https://github.com/alesha-pro/Strata"><code>alesha-pro/Strata</code></a> branch
-  <code>qwen4-opt</code>, commit <code>3c7556d</code> (<code>docs: update README for qwen4-opt</code>), engine
-  <strong>0.1.73</strong>, geometry <code>q4_lite</code>.</li>
-<li><strong>CUDA:</strong> 13.2 / <code>nvcc</code> 13.2; arch <code>sm_120</code>; driver 595.99.02.</li>
+<li><strong>Current daily driver / diario actual:</strong> official <strong>Strata 0.2.29</strong>,
+  <code>strata</code> engine <strong>0.1.77</strong>, CUDA 13.0, <code>sm_120</code>; Qwen4 <code>UD-IQ4_XS</code>, 512K,
+  int8 KV, <code>--prefill 4096</code>, new Qwen MTP (Q8_0 native, 40,525-token English
+  draft vocab, <code>--spec 4 --spec-min-p 0.5</code>), GPU vision and tools.</li>
+<li><strong>Custom fallback / fallback custom:</strong> <a href="https://github.com/alesha-pro/Strata"><code>alesha-pro/Strata</code></a>
+  branch <code>qwen4-opt</code>, commit <code>3c7556d</code>, engine <strong>0.1.73</strong>, geometry <code>q4_lite</code>;
+  still the short-context decode king (442 vs 397 tok/s at 64K).</li>
+<li><strong>CUDA:</strong> 13.0 for the official 0.1.77 package; 13.2 / <code>nvcc</code> 13.2 for the
+  custom build; arch <code>sm_120</code>; driver 595.99.02.</li>
 <li><strong>Model:</strong> <code>unsloth/Qwen4-35B-A3B-GGUF</code>, <code>UD-IQ4_XS</code>, shard 1 + PLE shard 2.</li>
-<li><strong>MTP:</strong> <code>MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf</code>, runtime Q4_0, English draft vocab
-  40,525 tokens.</li>
+<li><strong>MTP:</strong> <code>MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf</code> at the <strong>2026-12-07</strong> revision
+  (<code>09ee7b…</code>), runtime native Q8_0, English draft vocab 40,525 tokens.</li>
 <li><strong>Vision:</strong> <code>mmproj-F16.gguf</code>, <code>strata-vision</code> built with
   <code>-DSTRATA_VISION_CUDA=ON</code>, sm_120.</li>
 <li><strong>Official comparison:</strong> Strata 0.2.26, <code>strata-q4-lite</code> 0.1.74, CUDA 13.0,

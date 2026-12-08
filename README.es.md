@@ -16,6 +16,18 @@ de 32 GB** (`sm_120`): **512K de contexto**, **visión GPU**, **tool calling**,
 
 **English:** [README.md](README.md)
 
+> **Actualización 8/12/2026 — Strata oficial 0.2.29 / motor 0.1.77:** el nuevo
+> motor oficial de Qwen4 es ahora el diario para contexto largo. Con IQ4_XS,
+> 512K, el MTP nuevo de Qwen y `--prefill 4096` hace **13.381 tok/s de prefill a
+> 64K** (custom 0.1.73: 7.733), **397 tok/s de decode a 64K** (custom: 442) y
+> **GSM8K 99/100**. También probamos DFlash2 y GSQ-RCO IQ3_S; ninguno supera a
+> este perfil. Datos completos:
+> [docs/OFFICIAL-0.2.29.es.md](docs/OFFICIAL-0.2.29.es.md) /
+> [en](docs/OFFICIAL-0.2.29.en.md).
+>
+> La tabla de abajo es el perfil **custom 0.1.73**, conservado como fallback de
+> decode a contexto corto.
+
 ---
 
 ## Resultados principales (RTX 5090 32 GB)
@@ -282,6 +294,7 @@ de este README están en `results/512k/`, `results/256k/`,
 │   ├── server-512k.json          # plantilla de la mejor receta
 │   ├── server-256k.json
 │   ├── server-256k-q4kxl.json
+│   ├── official-0.2.29/          # diario actual (oficial 0.1.77)
 │   └── official-0.2.26/          # comparaciones con el oficial 0.1.74
 ├── data/gsm8k_test.jsonl         # mismas 100 preguntas
 ├── docs/                         # comparativas y detalles EN/ES
@@ -296,7 +309,8 @@ de este README están en `results/512k/`, `results/256k/`,
 
 | Carpeta | Contenido |
 |---|---|
-| `results/512k/` | 2K/8K/32K/64K, GSM8K, needle 505K, log del engine |
+| `results/strata-0.2.29-0177/` | **actual** oficial 0.1.77: 512K IQ4_XS + MTP nuevo, GSM8K 99/100, GSQ-RCO, DFlash2 |
+| `results/512k/` | 2K/8K/32K/64K, GSM8K, needle 505K, log del engine (custom 0.1.73) |
 | `results/256k/` | baseline IQ4_XS a 256K |
 | `results/q4kxl-256k/` | comparación Q4_K_XL a 256K |
 | `results/official/compare-official-256k/` | oficial 0.2.26, cuatro perfiles |
@@ -314,11 +328,15 @@ de este README están en `results/512k/`, `results/256k/`,
 
 - Es una receta **single-user**. Los slots de batch existen, pero el agregado
   se queda en ~122 tok/s; no la uses para cuatro agentes.
-- 512K usa 29,5 GB con visión y deja ~3 GB; cierra otros programas de GPU.
+- El oficial 0.1.77 a 512K usa **28,1 GB** y deja ~4,2 GB con visión descargada;
+  el custom 0.1.73 con visión usa 29,5 GB y deja ~3 GB. Cierra otros programas
+  de GPU.
 - La 5090 es el objetivo. Otras tarjetas necesitan otro `--expert-cache`,
   `CMAKE_CUDA_ARCHITECTURES` y probablemente menos contexto.
 - IQ4_XS es un quant de 4 bits; Q4_K_XL es un fallback de más calidad, no una
-  mejora gratis. El 99/100 oficial es +1 pregunta por +4 GB y menos velocidad.
+  mejora gratis. El IQ4_XS de 0.1.77 ahora saca **99/100** con el mismo
+  footprint de 4 bits; la comparación de +1 pregunta por +4 GB era el motor
+  0.2.26.
 - `--compat-bf16` es necesario para las proyecciones Q8_0 pequeñas de Unsloth;
   expertos y PLE quedan intactos.
 - La licencia del modelo y la MIT de Strata son separadas; ver

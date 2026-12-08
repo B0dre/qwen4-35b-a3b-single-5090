@@ -16,6 +16,18 @@ Single-user serving recipe for **`Qwen/Qwen4-35B-A3B`** on one **NVIDIA RTX
 
 **Español:** [README.es.md](README.es.md)
 
+> **2026-12-08 update — official Strata 0.2.29 / engine 0.1.77:** the new
+> official Qwen4 engine is now the long-context daily driver. With IQ4_XS,
+> 512K, the new Qwen MTP and `--prefill 4096` it does **13,381 tok/s prefill at
+> 64K** (custom 0.1.73: 7,733), **397 tok/s decode at 64K** (custom: 442) and
+> **GSM8K 99/100**. DFlash2 and GSQ-RCO IQ3_S were also tested; neither beats
+> this profile. Full data:
+> [docs/OFFICIAL-0.2.29.en.md](docs/OFFICIAL-0.2.29.en.md) /
+> [es](docs/OFFICIAL-0.2.29.es.md).
+>
+> The headline table below is the **custom 0.1.73** profile, kept as the
+> short-context decode fallback.
+
 ---
 
 ## Headline results (RTX 5090 32 GB)
@@ -284,6 +296,7 @@ LLAMA_ROOT=/home/server/models/llama.cpp-b13026 ./scripts/llama_iq3xxs_server.sh
 │   ├── server-512k.json          # best recipe template
 │   ├── server-256k.json
 │   ├── server-256k-q4kxl.json
+│   ├── official-0.2.29/          # current daily driver (official 0.1.77)
 │   └── official-0.2.26/          # comparisons with official 0.1.74
 ├── data/gsm8k_test.jsonl         # same 100-question protocol
 ├── docs/                         # EN/ES deep dives and comparisons
@@ -298,7 +311,8 @@ LLAMA_ROOT=/home/server/models/llama.cpp-b13026 ./scripts/llama_iq3xxs_server.sh
 
 | Folder | Contents |
 |---|---|
-| `results/512k/` | 2K/8K/32K/64K, GSM8K, 505K needle, engine log |
+| `results/strata-0.2.29-0177/` | **current** official 0.1.77: 512K IQ4_XS + new MTP, GSM8K 99/100, GSQ-RCO, DFlash2 |
+| `results/512k/` | 2K/8K/32K/64K, GSM8K, 505K needle, engine log (custom 0.1.73) |
 | `results/256k/` | 256K IQ4_XS baseline |
 | `results/q4kxl-256k/` | 256K Q4_K_XL comparison |
 | `results/official/compare-official-256k/` | official 0.2.26, four profiles |
@@ -316,12 +330,14 @@ LLAMA_ROOT=/home/server/models/llama.cpp-b13026 ./scripts/llama_iq3xxs_server.sh
 
 - This is a **single-user** recipe. Batch slots exist but aggregate throughput
   stays ~122 tok/s; do not use it for four agents.
-- 512K uses 29.5 GB with vision and leaves ~3 GB; close other GPU programs.
+- Official 0.1.77 512K uses **28.1 GB** and leaves ~4.2 GB with vision
+  unloaded; the custom 0.1.73 with vision uses 29.5 GB and leaves ~3 GB. Close
+  other GPU programs.
 - The 5090 is the target. Other cards need different `--expert-cache`,
   `CMAKE_CUDA_ARCHITECTURES`, and likely a smaller context.
 - IQ4_XS is a 4-bit quant; Q4_K_XL is a higher-quality fallback, not a free
-  upgrade. The official engine's 99/100 is +1 question for +4 GB and lower
-  speed.
+  upgrade. The 0.1.77 IQ4_XS now scores **99/100** in the same 4-bit
+  footprint; the old +1 question for +4 GB comparison was the 0.2.26 engine.
 - `--compat-bf16` is required for Unsloth's small Q8_0 projections; experts and
   PLE remain untouched.
 - The model license and the Strata MIT license are separate; see

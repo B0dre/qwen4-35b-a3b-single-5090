@@ -1,0 +1,13 @@
+{
+  "target_tokens": 65536,
+  "prompt_tokens": 64894,
+  "wall_s": 5.549,
+  "completion_tokens": 256,
+  "ttft_s": 4.85,
+  "prefill_tok_s": 13381.0,
+  "decode_tok_s": 397.1,
+  "draft_n": 257,
+  "draft_accepted": 133,
+  "content_head": "# Guía Técnica: Distribución de Expertos, Caché y Contexto entre GPU y RAM en Sistemas de Inferencia\n\n## 1. Introducción y Motivación\n\nLos modelos de lenguaje d",
+  "content": "# Guía Técnica: Distribución de Expertos, Caché y Contexto entre GPU y RAM en Sistemas de Inferencia\n\n## 1. Introducción y Motivación\n\nLos modelos de lenguaje de gran escala (LLMs) han alcanzado tamaños que superan con creces la memoria disponible en una sola GPU. Un modelo con 70 mil millones de parámetros en precisión FP16 requiere aproximadamente 140 GB de VRAM, mientras que las GPU más potentes comercialmente (como la NVIDIA H100) ofrecen 80 GB. Esto hace imperativo diseñar estrategias sofisticadas de distribución de memoria que exploten la jerarquía de almacenamiento del sistema: VRAM de la GPU (banda ancha extrema, ~3 TB/s), RAM del sistema (banda ancha moderada, ~100-400 GB/s), y almacenamiento NVMe (latencia alta, pero capacidad masiva).\n\n## 2. Arquitectura de Distribución de Expertos (Mixture of Experts)\n\nEn arquitecturas MoE (Mixture of Experts), el modelo contiene múltiples sub-redes especializadas (\"expertos\"), pero solo un subconjunto se activa por token. Esto crea oportunidades únicas de distribución:"
+}

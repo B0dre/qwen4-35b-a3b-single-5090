@@ -1,0 +1,13 @@
+{
+  "target_tokens": 65536,
+  "prompt_tokens": 64895,
+  "wall_s": 7.531,
+  "completion_tokens": 256,
+  "ttft_s": 6.774,
+  "prefill_tok_s": 9580.4,
+  "decode_tok_s": 362.6,
+  "draft_n": 265,
+  "draft_accepted": 120,
+  "content_head": "# Guía Técnica: Distribución de Expertos, Caché y Contexto entre GPU y RAM en Sistemas de Inferencia\n\n## 1. Introducción y Motivación\n\nLos modelos de lenguaje d",
+  "content": "# Guía Técnica: Distribución de Expertos, Caché y Contexto entre GPU y RAM en Sistemas de Inferencia\n\n## 1. Introducción y Motivación\n\nLos modelos de lenguaje de gran escala (LLMs) han alcanzado tamaños que superan con creces la memoria disponible en una sola GPU. Un modelo con 70 mil millones de parámetros en precisión FP16 requiere aproximadamente 140 GB de VRAM, lo cual excede la capacidad de la mayoría de tarjetas gráficas convencionales. Para resolver esto, los sistemas de inferencia modernos emplean estrategias de distribución inteligente que reparten los componentes del modelo —pesos de expertos, caché de atención (KV cache) y ventana de contexto— entre la memoria de la GPU (rápida pero limitada) y la RAM del sistema (abundante pero más lenta). Esta guía detalla las arquitecturas, mecanismos y compromisos involucrados.\n\n## 2. Componentes del Modelo y sus Requisitos de Memoria\n\nAntes de distribuir, es fundamental entender qué consume memoria:\n\n- **Pesos del modelo**: Cada parámetro ocupa 2 bytes (FP16/BF16), 1 byte (INT8) o incluso 0."
+}

@@ -2,6 +2,7 @@
 
 | English | Español | What / Qué |
 |---|---|---|
+| [OFFICIAL-0.2.29.en.md](OFFICIAL-0.2.29.en.md) | [OFFICIAL-0.2.29.es.md](OFFICIAL-0.2.29.es.md) | **Current:** official Strata 0.1.77, 512K, new MTP, prefill 1024 vs 4096, GSM8K 99/100, DFlash2 and GSQ-RCO IQ3_S |
 | [OFFICIAL-0.2.26.en.md](OFFICIAL-0.2.26.en.md) | [OFFICIAL-0.2.26.es.md](OFFICIAL-0.2.26.es.md) | Official Strata 0.1.74 vs custom 0.1.73, Loop, Q4 vs IQ4 at 256K |
 | [OFFICIAL-LONG.en.md](OFFICIAL-LONG.en.md) | [OFFICIAL-LONG.es.md](OFFICIAL-LONG.es.md) | Official 512K/1M validation, 505K/1M needles, speed and VRAM |
 | [LLAMA-CPP-IQ3_XXS.en.md](LLAMA-CPP-IQ3_XXS.en.md) | [LLAMA-CPP-IQ3_XXS.es.md](LLAMA-CPP-IQ3_XXS.es.md) | IQ3_XXS GSQ-RCO + llama.cpp at 1M, 24.6 GB |

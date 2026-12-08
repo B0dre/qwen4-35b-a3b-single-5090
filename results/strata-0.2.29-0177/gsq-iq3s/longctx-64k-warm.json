@@ -1,0 +1,13 @@
+{
+  "target_tokens": 65536,
+  "prompt_tokens": 64893,
+  "wall_s": 6.581,
+  "completion_tokens": 256,
+  "ttft_s": 5.222,
+  "prefill_tok_s": 12428.0,
+  "decode_tok_s": 195.4,
+  "draft_n": 129,
+  "draft_accepted": 84,
+  "content_head": "# Guía Técnica: Distribución de Expertos, Caché y Contexto entre GPU y RAM en Sistemas de Inferencia\n\n## 1. Introducción y contexto arquitectónico\n\nLos sistemas",
+  "content": "# Guía Técnica: Distribución de Expertos, Caché y Contexto entre GPU y RAM en Sistemas de Inferencia\n\n## 1. Introducción y contexto arquitectónico\n\nLos sistemas de inferencia para modelos de lenguaje de gran escala (LLMs) enfrentan un desafío fundamental: el volumen de parámetros y de estado de contexto supera con creces la memoria disponible en cualquier dispositivo de cómputo individual. Un modelo con miles de millones de parámetros en precisión float16 puede requerir decenas de gigabytes, mientras que el contexto de atención (KV-cache) crece linealmente con la longitud de la secuencia procesada. La solución arquitectónica pasa por distribuir estratégicamente los componentes del sistema entre la memoria de la GPU (VRAM, de alta velocidad pero limitada) y la RAM del sistema (abundante pero con mayor latencia de acceso).\n\n## 2. Componentes del sistema y su asignación\n\n### 2.1 Expertos (en arquitecturas Mixture-of-Experts)\n\nEn modelos MoE, cada token se enruta hacia un subconjunto de expertos especializados. La distribución típica funciona así:\n\n- **Expertos calientes (hot experts):** Los expertos que se activan con"
+}

@@ -79,7 +79,34 @@ high.</p>
 streaming, 256 tokens de salida y <code>reasoning_effort=off</code> salvo que se indique.
 GSM8K usa las mismas 100 preguntas (<code>../data/gsm8k_test.jsonl</code>), seed 42,
 greedy, reasoning high.</p>
-<h2 id="512k-best-recipe-mejor-receta">512K — best recipe / mejor receta</h2>
+<h2 id="official-strata-0229-engine-0177-current-daily-driver-diario-actual">Official Strata 0.2.29 / engine 0.1.77 (current daily driver / diario actual)</h2>
+<table>
+<thead>
+<tr>
+<th>Folder</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>strata-0.2.29-0177/</code></td>
+<td>512K IQ4_XS + new Qwen MTP, prefill 1024 vs 4096, GSM8K 99/100, GSQ-RCO IQ3_S, DFlash2</td>
+</tr>
+<tr>
+<td><code>strata-0.2.29-0177/iq4xs-mtp-p4096/</code></td>
+<td>final profile: 64K–505K, 256-token sustained decode, 505K needle</td>
+</tr>
+<tr>
+<td><code>strata-0.2.29-0177/gsq-iq3s/</code></td>
+<td>GSQ-RCO IQ3_S (16.6 GB), 64K/256K/505K</td>
+</tr>
+<tr>
+<td><code>strata-0.2.29-0177/dflash2/</code></td>
+<td>DFlash2 64K, draft-conf 0.5 and 0.35</td>
+</tr>
+</tbody>
+</table>
+<h2 id="512k-best-recipe-mejor-receta-custom-0173">512K — best recipe / mejor receta (custom 0.1.73)</h2>
 <table>
 <thead>
 <tr>

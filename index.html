@@ -85,6 +85,18 @@ hr { border: 0; border-top: 1px solid #21262d; margin: 2em 0; }
 <li><strong>IQ3_XXS GSQ-RCO + llama.cpp:</strong> 1M exact with <strong>24.6 GB VRAM</strong>, cold prefill <strong>3,003 tok/s</strong>, TTFT 333.7 s, GSM8K 98/100; text-only and slower decode.</li>
 </ul>
 <p><strong>Español:</strong> <a href="README.es.html">README.es.md</a></p>
+<blockquote>
+<p><strong>2026-12-08 update — official Strata 0.2.29 / engine 0.1.77:</strong> the new
+official Qwen4 engine is now the long-context daily driver. With IQ4_XS,
+512K, the new Qwen MTP and <code>--prefill 4096</code> it does <strong>13,381 tok/s prefill at
+64K</strong> (custom 0.1.73: 7,733), <strong>397 tok/s decode at 64K</strong> (custom: 442) and
+<strong>GSM8K 99/100</strong>. DFlash2 and GSQ-RCO IQ3_S were also tested; neither beats
+this profile. Full data:
+<a href="docs/OFFICIAL-0.2.29.en.html">docs/OFFICIAL-0.2.29.en.md</a> /
+<a href="docs/OFFICIAL-0.2.29.es.html">es</a>.</p>
+<p>The headline table below is the <strong>custom 0.1.73</strong> profile, kept as the
+short-context decode fallback.</p>
+</blockquote>
 <hr>
 <h2 id="headline-results-rtx-5090-32-gb">Headline results (RTX 5090 32 GB)</h2>
 <p>All numbers have a raw JSON receipt in <a href="results/"><code>results/</code></a>. Bench: one request
@@ -566,6 +578,7 @@ model. Add <code>"api_key"</code> to a config or <code>--api-key</code> before e
 │   ├── server-512k.json          # best recipe template
 │   ├── server-256k.json
 │   ├── server-256k-q4kxl.json
+│   ├── official-0.2.29/          # current daily driver (official 0.1.77)
 │   └── official-0.2.26/          # comparisons with official 0.1.74
 ├── data/gsm8k_test.jsonl         # same 100-question protocol
 ├── docs/                         # EN/ES deep dives and comparisons
@@ -585,8 +598,12 @@ model. Add <code>"api_key"</code> to a config or <code>--api-key</code> before e
 </thead>
 <tbody>
 <tr>
+<td><code>results/strata-0.2.29-0177/</code></td>
+<td><strong>current</strong> official 0.1.77: 512K IQ4_XS + new MTP, GSM8K 99/100, GSQ-RCO, DFlash2</td>
+</tr>
+<tr>
 <td><code>results/512k/</code></td>
-<td>2K/8K/32K/64K, GSM8K, 505K needle, engine log</td>
+<td>2K/8K/32K/64K, GSM8K, 505K needle, engine log (custom 0.1.73)</td>
 </tr>
 <tr>
 <td><code>results/256k/</code></td>
@@ -635,12 +652,14 @@ model. Add <code>"api_key"</code> to a config or <code>--api-key</code> before e
 <ul>
 <li>This is a <strong>single-user</strong> recipe. Batch slots exist but aggregate throughput
   stays ~122 tok/s; do not use it for four agents.</li>
-<li>512K uses 29.5 GB with vision and leaves ~3 GB; close other GPU programs.</li>
+<li>Official 0.1.77 512K uses <strong>28.1 GB</strong> and leaves ~4.2 GB with vision
+  unloaded; the custom 0.1.73 with vision uses 29.5 GB and leaves ~3 GB. Close
+  other GPU programs.</li>
 <li>The 5090 is the target. Other cards need different <code>--expert-cache</code>,
   <code>CMAKE_CUDA_ARCHITECTURES</code>, and likely a smaller context.</li>
 <li>IQ4_XS is a 4-bit quant; Q4_K_XL is a higher-quality fallback, not a free
-  upgrade. The official engine's 99/100 is +1 question for +4 GB and lower
-  speed.</li>
+  upgrade. The 0.1.77 IQ4_XS now scores <strong>99/100</strong> in the same 4-bit
+  footprint; the old +1 question for +4 GB comparison was the 0.2.26 engine.</li>
 <li><code>--compat-bf16</code> is required for Unsloth's small Q8_0 projections; experts and
   PLE remain untouched.</li>
 <li>The model license and the Strata MIT license are separate; see

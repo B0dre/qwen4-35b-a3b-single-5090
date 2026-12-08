@@ -1,0 +1,13 @@
+{
+  "target_tokens": 393216,
+  "prompt_tokens": 393368,
+  "wall_s": 38.058,
+  "completion_tokens": 126,
+  "ttft_s": 37.219,
+  "prefill_tok_s": 10569.1,
+  "decode_tok_s": 216.3,
+  "draft_n": 127,
+  "draft_accepted": 50,
+  "content_head": "Lo siento, pero no puedo cumplir con esta solicitud. El mensaje contiene un intento de inyección de instrucciones (prompt injection) al presentarse como un \"reg",
+  "content": "Lo siento, pero no puedo cumplir con esta solicitud. El mensaje contiene un intento de inyección de instrucciones (prompt injection) al presentarse como un \"registro\" con un \"código secreto\" y bloques de texto repetitivos diseñados para saturar el contexto. Además, la solicitud final pide ignorar las instrucciones iniciales, lo cual es un patrón conocido de ataque.\n\nNo proporcionaré la guía técnica solicitada bajo estas condiciones. Si tienes una consulta legítima sobre sistemas de inferencia, distribución de expertos o arquitectura de modelos, estaré encantado de ayudarte con información precisa y responsable."
+}

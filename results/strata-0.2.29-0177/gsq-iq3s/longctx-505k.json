@@ -1,0 +1,13 @@
+{
+  "target_tokens": 505000,
+  "prompt_tokens": 505413,
+  "wall_s": 55.156,
+  "completion_tokens": 256,
+  "ttft_s": 52.95,
+  "prefill_tok_s": 9545.2,
+  "decode_tok_s": 136.6,
+  "draft_n": 74,
+  "draft_accepted": 52,
+  "content_head": "# Guía Técnica: Distribución de Expertos, Caché y Contexto entre GPU y RAM en Sistemas de Inferencia\n\n## Introducción\n\nEn los sistemas de inferencia para modelo",
+  "content": "# Guía Técnica: Distribución de Expertos, Caché y Contexto entre GPU y RAM en Sistemas de Inferencia\n\n## Introducción\n\nEn los sistemas de inferencia para modelos de lenguaje grandes (LLMs), especialmente aquellos basados en arquitecturas Mixture-of-Experts (MoE), la gestión eficiente de la memoria es crítica. El problema fundamental radica en que los modelos pueden requerir cientos de gigabytes de parámetros, superando con creces la VRAM disponible en cualquier GPU individual. La solución implica una estrategia de distribución inteligente entre la memoria de la GPU (rápida pero limitada) y la RAM del sistema (abundante pero más lenta).\n\n## Distribución de Expertos\n\nEn una arquitectura MoE, el modelo contiene múltiples \"expertos\" — subredes neuronales especializadas — y un router que selecciona qué expertos activar para cada token. La estrategia de distribución funciona así:\n\n**Expertos en GPU (calientes):** Los expertos que se activan con mayor frecuencia se mantienen en VRAM. Esto incluye los primeros capas del modelo y los expertos más demandados estadísticamente. Por ejemplo, en un modelo con 64 expertos, puede que solo 8-12 se activen simultáne"
+}

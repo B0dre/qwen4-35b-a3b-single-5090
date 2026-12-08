@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qwen4-35B-A3B on official Strata 0.2.29 (engine 0.1.77): 512K, new MTP, DFlash2 and GSQ-RCO</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: #0d1117; color: #c9d1d9;
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+a { color: #58a6ff; text-decoration: none; }
+a:hover { text-decoration: underline; }
+.site-header {
+  position: sticky; top: 0; z-index: 10; backdrop-filter: blur(12px);
+  background: rgba(13,17,23,.88); border-bottom: 1px solid #21262d;
+}
+.site-header .wrap {
+  max-width: 1120px; margin: 0 auto; padding: 13px 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.brand { color: #f0f6fc; font-weight: 700; letter-spacing: .01em; }
+.brand span { color: #2dd4bf; font-weight: 500; }
+nav { display: flex; gap: 16px; font-size: 14px; }
+nav a[aria-current="page"] { color: #f0f6fc; font-weight: 600; }
+main {
+  max-width: 1120px; margin: 0 auto; padding: 34px 24px 80px;
+}
+h1, h2, h3, h4 { color: #f0f6fc; line-height: 1.25; margin-top: 1.6em; }
+h1 { font-size: 2.15rem; border-bottom: 1px solid #21262d; padding-bottom: .35em; }
+h2 { font-size: 1.55rem; border-bottom: 1px solid #21262d; padding-bottom: .25em; }
+h3 { font-size: 1.22rem; }
+p, li { color: #c9d1d9; }
+strong { color: #f0f6fc; }
+blockquote {
+  margin: 1.2em 0; padding: .8em 1.1em; border-left: 4px solid #2dd4bf;
+  background: #0f1830; color: #b7c7e0; border-radius: 0 8px 8px 0;
+}
+code {
+  background: #161b22; border: 1px solid #21262d; border-radius: 6px;
+  padding: .12em .35em; font: .88em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #e6edf3;
+}
+pre {
+  background: #0b1220; border: 1px solid #21262d; border-radius: 10px;
+  padding: 16px 18px; overflow: auto; line-height: 1.5;
+}
+pre code { background: none; border: 0; padding: 0; font-size: .88em; }
+table { width: 100%; border-collapse: collapse; margin: 1.1em 0; display: block; overflow-x: auto; }
+th, td { border: 1px solid #30363d; padding: 8px 11px; text-align: left; vertical-align: top; }
+th { background: #161b22; color: #f0f6fc; }
+tr:nth-child(even) td { background: #0f141c; }
+img { max-width: 100%; height: auto; border-radius: 12px; border: 1px solid #21262d; }
+hr { border: 0; border-top: 1px solid #21262d; margin: 2em 0; }
+.footer { max-width: 1120px; margin: 0 auto; padding: 0 24px 40px; color: #8b949e; font-size: 13px; }
+.footer a { color: #8b949e; }
+@media (max-width: 700px) {
+  .site-header .wrap { align-items: flex-start; flex-direction: column; }
+  main { padding: 24px 16px 60px; }
+  h1 { font-size: 1.7rem; }
+}
+</style>
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <div class="brand">Qwen4-35B-A3B <span>Single-5090</span></div>
+  <nav><a href="../index.html">← Index</a></nav>
+</div></header>
+<main>
+<h1 id="qwen4-35b-a3b-on-official-strata-0229-engine-0177-512k-new-mtp-dflash2-and-gsq-rco">Qwen4-35B-A3B on official Strata 0.2.29 (engine 0.1.77): 512K, new MTP, DFlash2 and GSQ-RCO</h1>
+<p>Measured on one <strong>RTX 5090 32 GB</strong> (<code>sm_120</code>, 575 W), <strong>2026-12-08</strong>, with the
+official <strong>Strata 0.2.29 / engine 0.1.77</strong> (CUDA 13.0 package), Qwen4-35B-A3B
+<code>UD-IQ4_XS</code>, 512K context, int8 KV, GPU vision, tools and the <strong>new Qwen MTP</strong>
+from 2026-12-07.</p>
+<p>This is the follow-up to <a href="OFFICIAL-0.2.26.en.html">OFFICIAL-0.2.26.en.md</a> and the
+custom <code>qwen4-opt</code> 0.1.73 recipe in the main README.</p>
+<h2 id="what-changed-in-0229">What changed in 0.2.29</h2>
+<ul>
+<li>Engine <strong>0.1.77</strong> for NVIDIA (Linux/Windows), release <strong>0.2.29</strong>.</li>
+<li><strong>New MTP draft layer from Qwen</strong> (2026-12-07): the release reports +6–13 %
+  decode with byte-identical answers.</li>
+<li><strong>DFlash2</strong> is now an opt-in drafter for Qwen4 (RadixArk checkpoint,
+  <code>--draft-tap block-input</code>), not the default.</li>
+<li><strong>GSQ-RCO</strong> builds (IQ2_S, IQ3_XXS, IQ3_S) are supported by the engine.</li>
+<li>The merged Qwen4 CUDA stack (PR #8211) brings much faster prefill: the
+  release/PR reports up to ~19.3k tok/s at 32K and up to ~2.19k tok/s in
+  Wide-64 JSON edits on a 5090. Those are peak, workload-specific numbers, not
+  normal chat decode.</li>
+</ul>
+<h2 id="final-512k-profile">Final 512K profile</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model</td>
+<td><code>UD-IQ4_XS</code> trunk40 + PLE shard 2</td>
+</tr>
+<tr>
+<td>Engine</td>
+<td>official <code>strata</code> <strong>0.1.77</strong></td>
+</tr>
+<tr>
+<td>Context / KV</td>
+<td><strong>524,288</strong> / <code>int8</code></td>
+</tr>
+<tr>
+<td>Prefill chunk</td>
+<td><strong>4096</strong></td>
+</tr>
+<tr>
+<td>MTP</td>
+<td>new Qwen MTP, Q8_0 native, <strong>40,525-token English draft vocab</strong>, <code>--spec 4 --spec-min-p 0.5</code></td>
+</tr>
+<tr>
+<td>Vision</td>
+<td><code>strata-vision</code>, elastic GPU</td>
+</tr>
+<tr>
+<td>VRAM</td>
+<td><strong>28,129 MiB</strong> (4.2 GB free, vision unloaded)</td>
+</tr>
+<tr>
+<td>Quality</td>
+<td><strong>GSM8K 100: 99/100</strong> (only #42; 0 parse failures)</td>
+</tr>
+<tr>
+<td>API id</td>
+<td><code>qwen4-35b-a3b-ud-iq4_xs</code>; the server also accepts <code>qwen4</code></td>
+</tr>
+</tbody>
+</table>
+<p>The MTP runtime is built from
+<code>MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf</code> (SHA-256 <code>09ee7b…</code>, the 2026-12-07 file) with
+<code>tools/qwen4_mtp_rt.py --experts native</code>.</p>
+<h2 id="speed-at-512k">Speed at 512K</h2>
+<p>One request at a time, 256 generated tokens (except where noted), temperature 0,
+reasoning off. The prompt is a synthetic long record with a unique code; every
+run starts cold.</p>
+<table>
+<thead>
+<tr>
+<th>Context</th>
+<th style="text-align: right;">Prompt tokens</th>
+<th style="text-align: right;">TTFT</th>
+<th style="text-align: right;">Prefill tok/s</th>
+<th style="text-align: right;">Decode tok/s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>64K</td>
+<td style="text-align: right;">64,894</td>
+<td style="text-align: right;"><strong>4.85 s</strong></td>
+<td style="text-align: right;"><strong>13,381</strong></td>
+<td style="text-align: right;"><strong>397.1</strong></td>
+</tr>
+<tr>
+<td>131K</td>
+<td style="text-align: right;">130,584</td>
+<td style="text-align: right;">11.92 s</td>
+<td style="text-align: right;">10,958</td>
+<td style="text-align: right;">364.1</td>
+</tr>
+<tr>
+<td>256K</td>
+<td style="text-align: right;">261,975</td>
+<td style="text-align: right;">21.98 s</td>
+<td style="text-align: right;"><strong>11,921</strong></td>
+<td style="text-align: right;">353.5</td>
+</tr>
+<tr>
+<td>384K</td>
+<td style="text-align: right;">393,368</td>
+<td style="text-align: right;">37.22 s</td>
+<td style="text-align: right;">10,569</td>
+<td style="text-align: right;">216.3 (126 tokens)</td>
+</tr>
+<tr>
+<td>505K</td>
+<td style="text-align: right;">505,415</td>
+<td style="text-align: right;">53.42 s</td>
+<td style="text-align: right;">9,461</td>
+<td style="text-align: right;">124.5</td>
+</tr>
+</tbody>
+</table>
+<p><strong>505K needle:</strong> 505,374 tokens, <strong>49.1 s</strong>, 10,362 tok/s prefill, answer exact.</p>
+<p>The 384K row generated 126 tokens (the model stopped earlier); its decode is not
+a full 256-token sample. The 505K decode is a full 256-token sustained run.</p>
+<h3 id="prefill-chunk-1024-vs-4096">Prefill chunk 1024 vs 4096</h3>
+<p>The old profile used <code>--prefill 1024</code>; the 0.1.77 default for Qwen4 is 4096.</p>
+<table>
+<thead>
+<tr>
+<th>Context</th>
+<th style="text-align: right;">1024: prefill / decode</th>
+<th style="text-align: right;">4096: prefill / decode</th>
+<th style="text-align: right;">Prefill gain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>64K</td>
+<td style="text-align: right;">9,580 / 362.6</td>
+<td style="text-align: right;"><strong>13,381 / 397.1</strong></td>
+<td style="text-align: right;"><strong>+39.7 %</strong></td>
+</tr>
+<tr>
+<td>131K</td>
+<td style="text-align: right;">9,350 / 368.6</td>
+<td style="text-align: right;">10,958 / 364.1</td>
+<td style="text-align: right;">+17.2 %</td>
+</tr>
+<tr>
+<td>256K</td>
+<td style="text-align: right;">8,784 / 345.1</td>
+<td style="text-align: right;"><strong>11,921 / 353.5</strong></td>
+<td style="text-align: right;"><strong>+35.7 %</strong></td>
+</tr>
+<tr>
+<td>384K</td>
+<td style="text-align: right;">8,065 / 296.0</td>
+<td style="text-align: right;">10,569 / 216.3</td>
+<td style="text-align: right;">+31.0 %</td>
+</tr>
+<tr>
+<td>505K</td>
+<td style="text-align: right;">7,537 / 159.2</td>
+<td style="text-align: right;">9,461 / 124.5</td>
+<td style="text-align: right;">+25.5 %</td>
+</tr>
+</tbody>
+</table>
+<p><code>4096</code> is the clear winner for prefill and is what Control uses. <code>8192</code> was not
+used because the project documents that it can change long answers.</p>
+<h3 id="versus-the-custom-0173-512k">Versus the custom 0.1.73 512K</h3>
+<p>The old custom <code>alesha-pro/Strata</code> <code>qwen4-opt</code> 0.1.73 profile measured:</p>
+<table>
+<thead>
+<tr>
+<th>Context</th>
+<th style="text-align: right;">0.1.73 prefill</th>
+<th style="text-align: right;">0.1.73 decode</th>
+<th style="text-align: right;">0.1.77 prefill</th>
+<th style="text-align: right;">0.1.77 decode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>64K</td>
+<td style="text-align: right;">7,733</td>
+<td style="text-align: right;"><strong>442.3</strong></td>
+<td style="text-align: right;"><strong>13,381</strong></td>
+<td style="text-align: right;">397.1</td>
+</tr>
+<tr>
+<td>131K</td>
+<td style="text-align: right;">7,452</td>
+<td style="text-align: right;">370.4*</td>
+<td style="text-align: right;"><strong>10,958</strong></td>
+<td style="text-align: right;">364.1</td>
+</tr>
+<tr>
+<td>256K</td>
+<td style="text-align: right;">6,888</td>
+<td style="text-align: right;">275.6*</td>
+<td style="text-align: right;"><strong>11,921</strong></td>
+<td style="text-align: right;"><strong>353.5</strong></td>
+</tr>
+<tr>
+<td>384K</td>
+<td style="text-align: right;">6,689</td>
+<td style="text-align: right;">280.0*</td>
+<td style="text-align: right;"><strong>10,569</strong></td>
+<td style="text-align: right;">216.3</td>
+</tr>
+<tr>
+<td>505K</td>
+<td style="text-align: right;">6,588</td>
+<td style="text-align: right;">319.6*</td>
+<td style="text-align: right;"><strong>9,461</strong></td>
+<td style="text-align: right;">124.5</td>
+</tr>
+</tbody>
+</table>
+<p>*The old 131K–505K decode numbers were measured with only <strong>7 generated
+tokens</strong>; they are short samples, not sustained decode. The 0.1.77 rows are
+256-token runs. The 64K row is the only clean 256-token A/B: <strong>0.1.73 still wins
+short-context decode</strong> (442 vs 397), while <strong>0.1.77 wins prefill by 73 %</strong>.</p>
+<p>At 505K the old official 0.2.26 IQ4_XS needle took <strong>147.6 s</strong>; the new 0.1.77
+takes <strong>49.1 s</strong> (~3× faster). That is the real upgrade for long prompts.</p>
+<h2 id="dflash2-opt-in-not-better-here">DFlash2 (opt-in) — not better here</h2>
+<p>The Qwen4 DFlash2 pack (RadixArk, Q4_0 + Q4_0 selector) was downloaded and
+packed by the official tool (213 MB). At 64K, text prompt:</p>
+<table>
+<thead>
+<tr>
+<th>Drafter</th>
+<th style="text-align: right;">Prefill</th>
+<th style="text-align: right;">Decode</th>
+<th style="text-align: right;">Drafts accepted</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MTP, spec 4</td>
+<td style="text-align: right;">9,580</td>
+<td style="text-align: right;"><strong>362.6</strong></td>
+<td style="text-align: right;">120 / 265</td>
+</tr>
+<tr>
+<td>DFlash2, spec 8, conf 0.5</td>
+<td style="text-align: right;">9,829</td>
+<td style="text-align: right;">339.3</td>
+<td style="text-align: right;">103 / 214</td>
+</tr>
+<tr>
+<td>DFlash2, spec 8, conf 0.35</td>
+<td style="text-align: right;">9,722</td>
+<td style="text-align: right;">327.2</td>
+<td style="text-align: right;">113 / 269</td>
+</tr>
+<tr>
+<td>DFlash2, short code, warm</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">444–463</td>
+<td style="text-align: right;">156 / 304</td>
+</tr>
+</tbody>
+</table>
+<p>DFlash2 is <strong>slower than MTP on free-form text</strong> and only ties it on short code.
+MTP stays the default. The 2,000 tok/s headlines are Wide-64 JSON edits with
+prompt lookup, not normal chat.</p>
+<h2 id="gsq-rco-iq3_s-166-gb-lower-vram-slower-decode">GSQ-RCO IQ3_S (16.6 GB) — lower VRAM, slower decode</h2>
+<p>The official engine loads ISTA-DASLab's <strong>GSQ-RCO IQ3_S</strong> (16.6 GB) natively,
+with its in-file <code>blk.40</code> MTP (Q4_K, 432 MB) and the Q8_0 ngram table:</p>
+<table>
+<thead>
+<tr>
+<th>Context</th>
+<th style="text-align: right;">Prefill</th>
+<th style="text-align: right;">Decode</th>
+<th style="text-align: right;">VRAM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>64K</td>
+<td style="text-align: right;">11,372 (cold) / <strong>12,428</strong> (warm)</td>
+<td style="text-align: right;">121.1 / <strong>195.4</strong></td>
+<td style="text-align: right;"><strong>23,497 MiB</strong></td>
+</tr>
+<tr>
+<td>256K</td>
+<td style="text-align: right;">11,316</td>
+<td style="text-align: right;">137.9</td>
+<td style="text-align: right;">23,497 MiB</td>
+</tr>
+<tr>
+<td>505K</td>
+<td style="text-align: right;">9,545</td>
+<td style="text-align: right;">136.6</td>
+<td style="text-align: right;">23,497 MiB</td>
+</tr>
+</tbody>
+</table>
+<p>It leaves <strong>8.6 GB free</strong> and passes vision/tools/reasoning, but its decode is
+<strong>~2× slower than IQ4_XS at 64K</strong> and ~2.5× slower at 256K. It is a low-VRAM
+option, not the daily driver.</p>
+<h2 id="quality">Quality</h2>
+<ul>
+<li><strong>GSM8K 100: 99/100</strong>, only question <strong>#42</strong>; 0 parse failures, 61.3 s wall,
+  239.6 output tokens on average (same 100 questions, seed 42, greedy,
+  reasoning high, concurrency 1).
+  The custom 0.1.73 and the official 0.2.26 IQ4 both scored <strong>98/100</strong> (#42 and
+  #47); the new 0.1.77 fixes <strong>#47</strong>. The one remaining failure, #42, is shared
+  by every profile.</li>
+<li><strong>505K needle:</strong> exact (<code>NEEDLE-505K-0177</code>).</li>
+<li><strong>Vision:</strong> image “42” → <code>42</code>.</li>
+<li><strong>Tools:</strong> parallel <code>get_weather(Madrid)</code> + <code>get_time(Paris)</code>, valid JSON.</li>
+<li><strong>Reasoning:</strong> off / low / high all correct.</li>
+</ul>
+<h2 id="verdict">Verdict</h2>
+<ul>
+<li><strong>New daily driver: official 0.2.29 / engine 0.1.77</strong>, IQ4_XS, 512K, MTP,
+  <code>--prefill 4096</code>. It is the supported upstream, has the new MTP, DFlash2 and
+  GSQ-RCO, its prefill is <strong>40–73 % faster</strong> than the custom 0.1.73, and GSM8K
+  is <strong>99/100</strong> (the best IQ4_XS result we have measured).</li>
+<li><strong>Custom 0.1.73 remains the short-context decode king</strong> (442 vs 397 tok/s at
+  64K). Keep it as a fallback if you mostly chat at &lt;64K and want the last 10 %.</li>
+<li><strong>DFlash2 is not worth it for this model/use</strong>; MTP is faster on text.</li>
+<li><strong>GSQ-RCO IQ3_S is a low-VRAM option</strong>, not a speed upgrade.</li>
+</ul>
+<h2 id="reproduce">Reproduce</h2>
+<pre><code class="language-bash">cd /home/server/models/strata-official-0.2.26
+./run.sh iq4-512k-0177-en-p4096
+# health, models, smoke:
+curl -s http://127.0.0.1:7860/health
+python3 /home/server/models/qwen4/smoke_full.py \
+  --base-url http://127.0.0.1:7860 --model qwen4
+
+# long context + needle:
+python3 /home/server/models/qwen4-35b-a3b-single-5090/scripts/longctx.py \
+  --base-url http://127.0.0.1:7860 --model qwen4 \
+  --tokens 505000 --code NEEDLE-505K-0177 --max-tokens 32
+
+# GSM8K 100:
+python3 /home/server/models/qwen4-35b-a3b-single-5090/scripts/eval_gsm8k.py \
+  --base-url http://127.0.0.1:7860 --model qwen4 \
+  --data /home/server/models/qwen4/data/gsm8k_test.jsonl \
+  --limit 100 --seed 42 --max-tokens 1024 \
+  --reasoning-effort high --concurrency 1
+</code></pre>
+<p>Raw JSON: <a href="../results/strata-0.2.29-0177/"><code>../results/strata-0.2.29-0177/</code></a>.
+Configs: <a href="../configs/official-0.2.29/"><code>../configs/official-0.2.29/</code></a>.</p>
+</main>
+<footer class="footer">
+  Rendered from <code>docs/OFFICIAL-0.2.29.en.md</code> ·
+  <a href="../index.html">index</a> · local preview
+</footer>
+</body>
+</html>

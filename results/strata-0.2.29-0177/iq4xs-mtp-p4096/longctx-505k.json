@@ -1,0 +1,13 @@
+{
+  "target_tokens": 505000,
+  "prompt_tokens": 505415,
+  "wall_s": 55.815,
+  "completion_tokens": 256,
+  "ttft_s": 53.421,
+  "prefill_tok_s": 9460.9,
+  "decode_tok_s": 124.5,
+  "draft_n": 243,
+  "draft_accepted": 118,
+  "content_head": "# Guía Técnica: Distribución de Expertos, Caché y Contexto entre GPU y RAM en Sistemas de Inferencia\n\n## 1. Introducción\n\nLos sistemas de inferencia para modelo",
+  "content": "# Guía Técnica: Distribución de Expertos, Caché y Contexto entre GPU y RAM en Sistemas de Inferencia\n\n## 1. Introducción\n\nLos sistemas de inferencia para modelos de lenguaje de gran escala (LLMs) enfrentan un desafío fundamental: el volumen de parámetros y el contexto de conversación superan con creces la memoria disponible en cualquier dispositivo individual. La solución arquitectónica más eficaz consiste en distribuir estratégicamente los componentes del sistema entre la memoria de la GPU (VRAM) y la RAM del sistema, maximizando el throughput y minimizando la latencia. Esta guía detalla cómo se logra esa distribución.\n\n## 2. Componentes del Sistema\n\n### 2.1 Expertos (Mixture of Experts - MoE)\n\nEn arquitecturas MoE, cada token activado selecciona un subconjunto de \"expertos\" (subredes especializadas). El sistema puede:\n\n- **Cargar expertos frecuentes en VRAM**: Los expertos que se activan con mayor frecuencia (por ejemplo, expertos especializados en código o en idiomas romances) se mantienen residentes en la GPU para acceso instantáneo.\n- **Offloading de expertos raros a RAM**: Expertos que rara vez se activan se"
+}

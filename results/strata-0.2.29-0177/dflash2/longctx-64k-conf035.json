@@ -1,0 +1,13 @@
+{
+  "target_tokens": 65536,
+  "prompt_tokens": 64895,
+  "wall_s": 7.509,
+  "completion_tokens": 256,
+  "ttft_s": 6.675,
+  "prefill_tok_s": 9722.1,
+  "decode_tok_s": 327.2,
+  "draft_n": 269,
+  "draft_accepted": 113,
+  "content_head": "# Guía Técnica: Distribución de Expertos, Caché y Contexto entre GPU y RAM en Sistemas de Inferencia\n\n## 1. Introducción y contexto arquitectónico\n\nLos sistemas",
+  "content": "# Guía Técnica: Distribución de Expertos, Caché y Contexto entre GPU y RAM en Sistemas de Inferencia\n\n## 1. Introducción y contexto arquitectónico\n\nLos sistemas de inferencia para modelos de lenguaje de gran escala (LLMs) enfrentan un desafío fundamental: el volumen de parámetros y el espacio de estados del contexto frecuentemente exceden la memoria disponible en la GPU. Para abordar esto, las arquitecturas modernas distribuyen tres componentes críticos —**expertos del modelo (MoE)**, **caché de atención (KV cache)** y **contexto de secuencia**— entre la memoria de la GPU (VRAM, de alta velocidad pero limitada) y la RAM del sistema (grande pero más lenta). Esta guía detalla cómo se gestiona esa distribución, qué ventajas aporta y cuáles son sus límites operativos.\n\n## 2. Distribución de Expertos (Mixture of Experts)\n\nEn arquitecturas MoE, cada capa de transformador contiene múltiples \"expertos\" (subredes feed-forward), pero solo un subconjunto se activa por token. La estrategia de distribución funciona así:\n\n- **Expertos calientes (hot experts):** Los expertos que se activan con mayor frecuencia se mantienen residentes"
+}

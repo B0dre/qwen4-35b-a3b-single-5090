@@ -1,0 +1,13 @@
+{
+  "target_tokens": 262144,
+  "prompt_tokens": 261973,
+  "wall_s": 25.186,
+  "completion_tokens": 256,
+  "ttft_s": 23.152,
+  "prefill_tok_s": 11315.6,
+  "decode_tok_s": 137.9,
+  "draft_n": 123,
+  "draft_accepted": 89,
+  "content_head": "### Guía Técnica: Arquitectura de Inferencia Híbrida (GPU & RAM)\n\nLa distribución eficiente de recursos en la inferencia de modelos de lenguaje (LLMs) y redes n",
+  "content": "### Guía Técnica: Arquitectura de Inferencia Híbrida (GPU & RAM)\n\nLa distribución eficiente de recursos en la inferencia de modelos de lenguaje (LLMs) y redes neuronales masivas depende de una orquestación precisa entre la memoria de la GPU (VRAM) y la memoria sistemática (RAM). El objetivo es minimizar la latencia de bus (PCIe) maximizando el ancho de banda de memoria. A continuación, se detalla cómo se distribuyen los expertos, la caché y el contexto.\n\n#### 1. Distribución de Expertos (Model Sharding y Offloading)\n\nEn arquitecturas tipo Mixture-of-Experts (MoE) o modelos densos grandes, los pesos del modelo suelen exceder la VRAM.\n\n*   **Estrategia de Carga:**\n    *   **Capas Activas en VRAM:** Las capas de atención y las capas MLP \"calientes\" (las que más se usan) se cargan directamente en la VRAM de la GPU para acceso ultra-rápido.\n    *   **Expertos Fríos en RAM:** Los expertos que no se activan frecuentemente se mantienen en la RAM del sistema (CPU).\n   "
+}

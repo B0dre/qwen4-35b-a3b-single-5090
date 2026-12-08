@@ -1,0 +1,13 @@
+{
+  "target_tokens": 262144,
+  "prompt_tokens": 261975,
+  "wall_s": 30.738,
+  "completion_tokens": 256,
+  "ttft_s": 29.823,
+  "prefill_tok_s": 8784.5,
+  "decode_tok_s": 345.1,
+  "draft_n": 253,
+  "draft_accepted": 120,
+  "content_head": "# Guía Técnica: Distribución de Expertos, Caché y Contexto entre GPU y RAM en Sistemas de Inferencia\n\n## Introducción\n\nEn los sistemas de inferencia modernos pa",
+  "content": "# Guía Técnica: Distribución de Expertos, Caché y Contexto entre GPU y RAM en Sistemas de Inferencia\n\n## Introducción\n\nEn los sistemas de inferencia modernos para modelos de lenguaje de gran escala (LLMs), especialmente aquellos basados en arquitecturas Mixture of Experts (MoE), la distribución eficiente de recursos entre la memoria de la GPU (VRAM) y la RAM del sistema es un desafío crítico. Un sistema de inferencia bien diseñado debe equilibrar el ancho de banda de la GPU, la capacidad de la RAM y la latencia de transferencia entre ambos dominios para maximizar el throughput y minimizar el tiempo de respuesta.\n\n## Arquitectura de Distribución\n\n### Distribución de Expertos\n\nEn arquitecturas MoE, el modelo contiene múltiples sub-redes especializadas (expertos), pero solo un subconjunto se activa por token. La estrategia de distribución depende del ratio VRAM/RAM:\n\n**Expertos en GPU:** Cuando la VRAM es suficiente, los expertos se cargan completamente en GPU, permitiendo activación instantánea. Por ejemplo, Mixtral 8x7B requiere ~26GB en FP16; si se dispone de 48GB de VRAM, todos los expertos cab"
+}

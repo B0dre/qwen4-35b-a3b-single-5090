@@ -1,0 +1,32 @@
+{
+  "target_tokens": 505000,
+  "prompt_tokens": 505374,
+  "wall_s": 49.145,
+  "code": "NEEDLE-505K-0177",
+  "code_ok": true,
+  "content": "NEEDLE-505K-0177",
+  "usage": {
+    "prompt_tokens": 505375,
+    "completion_tokens": 14,
+    "total_tokens": 505389,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  },
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 505375,
+    "prompt_ms": 48769.9,
+    "prompt_per_token_ms": 0.097,
+    "prompt_per_second": 10362.4,
+    "predicted_n": 14,
+    "predicted_ms": 42.7,
+    "predicted_per_token_ms": 3.05,
+    "predicted_per_second": 327.9,
+    "draft_n": 16,
+    "draft_n_accepted": 7
+  }
+}

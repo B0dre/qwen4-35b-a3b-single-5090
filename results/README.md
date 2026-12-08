@@ -10,7 +10,16 @@ streaming, 256 tokens de salida y `reasoning_effort=off` salvo que se indique.
 GSM8K usa las mismas 100 preguntas (`../data/gsm8k_test.jsonl`), seed 42,
 greedy, reasoning high.
 
-## 512K — best recipe / mejor receta
+## Official Strata 0.2.29 / engine 0.1.77 (current daily driver / diario actual)
+
+| Folder | Contents |
+|---|---|
+| `strata-0.2.29-0177/` | 512K IQ4_XS + new Qwen MTP, prefill 1024 vs 4096, GSM8K 99/100, GSQ-RCO IQ3_S, DFlash2 |
+| `strata-0.2.29-0177/iq4xs-mtp-p4096/` | final profile: 64K–505K, 256-token sustained decode, 505K needle |
+| `strata-0.2.29-0177/gsq-iq3s/` | GSQ-RCO IQ3_S (16.6 GB), 64K/256K/505K |
+| `strata-0.2.29-0177/dflash2/` | DFlash2 64K, draft-conf 0.5 and 0.35 |
+
+## 512K — best recipe / mejor receta (custom 0.1.73)
 
 | File | Test |
 |---|---|

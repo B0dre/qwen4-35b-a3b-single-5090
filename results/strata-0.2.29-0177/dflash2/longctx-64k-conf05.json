@@ -1,0 +1,13 @@
+{
+  "target_tokens": 65536,
+  "prompt_tokens": 64892,
+  "wall_s": 7.408,
+  "completion_tokens": 256,
+  "ttft_s": 6.602,
+  "prefill_tok_s": 9829.0,
+  "decode_tok_s": 339.3,
+  "draft_n": 214,
+  "draft_accepted": 103,
+  "content_head": "# Guía Técnica: Distribución de Expertos, Caché y Contexto entre GPU y RAM en Sistemas de Inferencia\n\n## 1. Introducción y contexto arquitectónico\n\nLos sistemas",
+  "content": "# Guía Técnica: Distribución de Expertos, Caché y Contexto entre GPU y RAM en Sistemas de Inferencia\n\n## 1. Introducción y contexto arquitectónico\n\nLos sistemas de inferencia modernos para modelos de lenguaje de gran escala (LLMs) enfrentan un desafío fundamental: el volumen de parámetros y el espacio de contexto requerido supera con creces la memoria disponible en cualquier dispositivo individual. La arquitectura actual de inferencia distribuida resuelve esto mediante una estrategia híbrida que combina la velocidad extrema de la memoria HBM (High Bandwidth Memory) de las GPU con la capacidad masiva pero menor velocidad de la RAM del sistema (DDR4/DDR5) y, en algunos casos, almacenamiento NVMe. Esta guía detalla cómo se distribuyen tres componentes críticos: los expertos en modelos Mixture-of-Experts (MoE), la caché KV (Key-Value) y el contexto de la conversación.\n\n## 2. Distribución de Expertos (Modelos MoE)\n\nEn arquitecturas como Mixtral 8x7B o DeepSeek-V2, cada capa transformadora contiene múltiples \"expertos\" — subredes feed-forward especializadas — pero solo un subconjunto se activa por token gracias al router"
+}

@@ -1,0 +1,13 @@
+{
+  "target_tokens": 262144,
+  "prompt_tokens": 261975,
+  "wall_s": 22.873,
+  "completion_tokens": 256,
+  "ttft_s": 21.976,
+  "prefill_tok_s": 11921.3,
+  "decode_tok_s": 353.5,
+  "draft_n": 257,
+  "draft_accepted": 123,
+  "content_head": "# Guía Técnica: Distribución de Expertos, Caché y Contexto entre GPU y RAM en Sistemas de Inferencia\n\n## Introducción\n\nEn los sistemas modernos de inferencia pa",
+  "content": "# Guía Técnica: Distribución de Expertos, Caché y Contexto entre GPU y RAM en Sistemas de Inferencia\n\n## Introducción\n\nEn los sistemas modernos de inferencia para modelos de lenguaje de gran escala (LLMs), especialmente aquellos que utilizan arquitecturas de Mezcla de Expertos (Mixture of Experts, MoE), la gestión eficiente de la memoria entre la GPU (memoria HBM/VRAM) y la RAM del sistema es un desafío crítico. La distribución óptima de expertos, caché y contexto determina directamente el rendimiento, la latencia y la capacidad del sistema.\n\n## Distribución de Expertos\n\nEn una arquitectura MoE, un modelo puede contener cientos o miles de expertos individuales, pero solo un subconjunto se activa por token. La estrategia fundamental consiste en mantener los expertos más frecuentemente activados (\"expertos calientes\") en la VRAM de la GPU, mientras que los expertos menos utilizados (\"expertos fríos\") se almacenan en la RAM del sistema. Cuando el enrutador (router) selecciona un experto frío, el sistema debe cargar ese experto desde la RAM a la GPU, lo que introduce latencia adicional.\n\n**Ejemplo práctico:** Un modelo con 64 expertos donde"
+}
